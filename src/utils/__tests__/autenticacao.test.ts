@@ -14,9 +14,9 @@ describe("autenticacao", () => {
   });
 
   it("expõe o path de login do portal fora do ambiente local", () => {
-    expect(SIGLA_LOGIN_PATH).toBe("/login");
-    expect(urlLogin("qa")).toBe("/login");
-    expect(urlLogin(undefined)).toBe("/login");
+    expect(SIGLA_LOGIN_PATH).toBe("/sigla/login");
+    expect(urlLogin("qa")).toBe("/sigla/login");
+    expect(urlLogin(undefined)).toBe("/sigla/login");
   });
 
   it("usa SIGLA_URL/login quando ENVIRONMENT=local", () => {
@@ -29,7 +29,7 @@ describe("autenticacao", () => {
   });
 
   it("mantém SIGLA_LOGIN_PATH em local sem SIGLA_URL", () => {
-    expect(urlLogin("local", undefined)).toBe("/login");
+    expect(urlLogin("local", undefined)).toBe("/sigla/login");
   });
 
   it("detecta a rota /login", () => {
