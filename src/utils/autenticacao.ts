@@ -1,5 +1,5 @@
 /** Login fica no portal SIGLA (fora do basename /alvo/). */
-export const SIGLA_LOGIN_PATH = "/login";
+export const SIGLA_LOGIN_PATH = "/sigla/login";
 
 const CAMPOS_SESSAO = ["TOKEN", "USUARIO", "NOME_USUARIO"] as const;
 
