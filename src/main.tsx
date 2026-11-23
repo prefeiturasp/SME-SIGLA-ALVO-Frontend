@@ -12,35 +12,43 @@ import { ThemeProvider } from "styled-components";
 import { theme as antdThemeApi, ConfigProvider, App as AntdApp } from "antd";
 import { antdTheme as appTheme } from "./design-system/antdTheme";
 import { hidratarEnvLocal } from "./config/hidratarEnvLocal";
-import { aplicarSessaoDaQuery } from "./utils/autenticacao";
+import {
+  aplicarSessaoDaQuery,
+  redirecionarSeRotaLoginAlvo,
+} from "./utils/autenticacao";
 
 hidratarEnvLocal();
-aplicarSessaoDaQuery();
 
-const { useToken } = antdThemeApi;
+if (redirecionarSeRotaLoginAlvo()) {
+  // Evita montar a app enquanto redireciona para o login do SIGLA.
+} else {
+  aplicarSessaoDaQuery();
 
-const queryClient = new QueryClient();
+  const { useToken } = antdThemeApi;
 
-function ThemedApp() {
-  const { token } = useToken();
+  const queryClient = new QueryClient();
 
-  return (
-    <ThemeProvider theme={{ token }}>
-      <App />
-    </ThemeProvider>
+  function ThemedApp() {
+    const { token } = useToken();
+
+    return (
+      <ThemeProvider theme={{ token }}>
+        <App />
+      </ThemeProvider>
+    );
+  }
+
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <ConfigProvider locale={ptBR} theme={appTheme}>
+        <AntdApp>
+          <Provider store={store}>
+            <QueryClientProvider client={queryClient}>
+              <ThemedApp></ThemedApp>
+            </QueryClientProvider>
+          </Provider>
+        </AntdApp>
+      </ConfigProvider>
+    </StrictMode>
   );
 }
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ConfigProvider locale={ptBR} theme={appTheme}>
-      <AntdApp>
-        <Provider store={store}>
-          <QueryClientProvider client={queryClient}>
-            <ThemedApp></ThemedApp>
-          </QueryClientProvider>
-        </Provider>
-      </AntdApp>
-    </ConfigProvider>
-  </StrictMode>
-);

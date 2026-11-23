@@ -1,5 +1,5 @@
 /** Login fica no portal SIGLA (fora do basename /alvo/). */
-export const SIGLA_LOGIN_PATH = "/sigla/login";
+export const SIGLA_LOGIN_PATH = "/login";
 
 const CAMPOS_SESSAO = ["TOKEN", "USUARIO", "NOME_USUARIO"] as const;
 
@@ -27,6 +27,23 @@ export function urlLogin(
 
 export function redirecionarParaLogin(): void {
   window.location.assign(urlLogin());
+}
+
+/** True quando a rota da app é /login (pathname /login ou /alvo/login). */
+export function ehRotaLoginAlvo(
+  pathname: string = window.location.pathname,
+): boolean {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return path === "/login" || path === "/alvo/login";
+}
+
+/** Se a URL for a rota de login do ALVO, redireciona para o login do SIGLA. */
+export function redirecionarSeRotaLoginAlvo(
+  pathname: string = window.location.pathname,
+): boolean {
+  if (!ehRotaLoginAlvo(pathname)) return false;
+  redirecionarParaLogin();
+  return true;
 }
 
 export function encerrarSessao(
