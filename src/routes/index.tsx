@@ -14,6 +14,7 @@ import HistoricoHabilitadosTela from "../pages/ImportacaoDados/Habilitados/Histo
 import HistoricoLotesTela from "../pages/ImportacaoDados/Lotes/HistoricoLotesTela";
 import NotFoundTela from "../pages/NotFound/NotFoundTela";
 import RouteError from "./RouteError";
+import RedirecionarLogin from "./RedirecionarLogin";
 import GerenciamentoVagasTela from "../pages/GerenciamentoVagas/GerenciamentoVagasTela";
 import EscolhaCandidatosTela from "../pages/EscolhaCandidatos/EscolhaCandidatosTela";
 import PermissaoUsuarioTela from "../pages/Gerenciar/PermissaoUsuario/PermissaoUsuarioTela";
@@ -231,6 +232,11 @@ const router = createBrowserRouter(
         <ExtracaoDadosTela />
       </ProtectedRoute>
     ),
+    errorElement: <RouteError />,
+  },
+  {
+    path: "/login",
+    element: <RedirecionarLogin />,
     errorElement: <RouteError />,
   },
   {
