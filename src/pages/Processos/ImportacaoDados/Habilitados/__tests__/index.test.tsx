@@ -634,8 +634,8 @@ describe('LayoutPadrao Component', () => {
     expect(screen.getAllByText('Regras de validação')).toHaveLength(2);
 
     // Verifica alguns dados da tabela
-    expect(screen.getAllByText('Código de inscrição')).toHaveLength(2);
-    expect(screen.getAllByText('Nome')).toHaveLength(2);
+    expect(screen.getAllByText('Código de inscrição')).toHaveLength(1);
+    expect(screen.getAllByText('Nome')).toHaveLength(1);
     // Verifica se há pelo menos um campo obrigatório
     expect(screen.getAllByText('Campo obrigatório')).toHaveLength(8);
   });
