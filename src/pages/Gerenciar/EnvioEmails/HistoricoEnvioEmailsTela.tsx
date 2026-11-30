@@ -18,7 +18,6 @@ const HistoricoEnvioEmailsTela: React.FC = () => {
   const [selectedRegistro, setSelectedRegistro] = useState<IHistoricoEnvioEmail | null>(null);
 
   const { historicoData, historicoIsLoading } = useHistoricoEnvioEmail();
-  console.log(historicoData);
   const breadcrumbItems = useMemo(
     () => [
       {

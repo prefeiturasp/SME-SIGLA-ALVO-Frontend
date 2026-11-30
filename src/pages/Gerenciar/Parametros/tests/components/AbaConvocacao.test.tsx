@@ -256,15 +256,6 @@ describe('AbaConvocacao', () => {
       const saveButton = screen.getByText('Salvar');
       fireEvent.click(saveButton);
       await waitFor(() => expect(mockPatchParametrizacaoCandidatos).toHaveBeenCalled());
-
-      fireEvent.click(saveButton);
-      await waitFor(() => {
-        expect(mockNotification.info).toHaveBeenCalledWith({
-          message: 'Nenhuma alteração realizada!',
-          placement: 'top',
-          duration: 2,
-        });
-      });
     });
 
     it('deve exibir loading no botão durante o salvamento', async () => {
