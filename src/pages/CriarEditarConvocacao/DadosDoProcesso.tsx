@@ -1,25 +1,23 @@
 import React from "react";
-import { Steps, theme, Typography, message } from "antd";
+import { Typography, message } from "antd";
 import BaseTela, { type TitleItem } from "../Base/BaseTela";
 import { useNavigate } from "react-router-dom";
 
 import { UserSwitchOutlined } from "@ant-design/icons";
 import { StepActions } from "./components/StepActions";
 import { steps } from "./components/StepsNames";
-import { ConvocacaoStepsGlobalStyle } from "@/components/ui";
+import { AppButton, StyledCardWithoutBorder } from "@/components/ui";
 import { useConvocacaoSteps } from "./components/useConvocacaoSteps";
+import { CabecalhoPassosConvocacao } from "./components/CabecalhoPassosConvocacao";
 import FormPrincipal from "../Processos/NovaConvocacaoCandidatos/components/FormPrincipal";
 import { useNovaConvocacaoCandidatos } from "../Processos/NovaConvocacaoCandidatos/hooks/useNovaConvocacaoCandidatos";
 import { useGetPermissions } from "../../routes/PermissionContextGuard";
 import { usePatchPassoProcessoConvocacao } from "./hooks/usePatchPassoProcessoConvocacao";
 
-import { AppButton, StyledCardWithoutBorder } from '@/components/ui';
 const { Text } = Typography;
 
 const DadosDoProcesso: React.FC = () => {
   
-  const { token } = theme.useToken();
-
   const navigate = useNavigate();
 
   const { can } = useGetPermissions();
@@ -127,7 +125,6 @@ const DadosDoProcesso: React.FC = () => {
 
   return (
     <>
-      <ConvocacaoStepsGlobalStyle />
       <BaseTela
         breadcrumbItems={breadcrumbItems}
         title="Nova convocação"
@@ -142,9 +139,11 @@ const DadosDoProcesso: React.FC = () => {
           </AppButton>
         }
       >
-        <StyledCardWithoutBorder  title={<Text style={{ fontWeight: '400', color: token.colorTextSecondary }}>Processo de convocação de candidatos</Text>} variant="borderless">
-          <Steps className="convocacao-steps" current={current} items={stepItems} onChange={handleStepChange} />
-        </StyledCardWithoutBorder>
+        <CabecalhoPassosConvocacao
+          current={current}
+          items={stepItems}
+          onChange={handleStepChange}
+        />
 
         <StyledCardWithoutBorder
           style={{ marginTop: "1.25rem" }}
