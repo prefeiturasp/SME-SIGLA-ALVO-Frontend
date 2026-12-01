@@ -2,12 +2,10 @@ import React from "react";
 import {
   Card,
   Alert,
-  Steps,
   Typography,
   Row,
   Col,
   Divider,
-  theme,
   message,
 } from "antd";
 import BaseTela, { type TitleItem } from "../../Base/BaseTela";
@@ -18,8 +16,8 @@ import {
 } from "@ant-design/icons";
 import { StepActions } from "../components/StepActions";
 import { steps } from "../components/StepsNames";
-import { ConvocacaoStepsGlobalStyle } from "@/components/ui";
 import { useConvocacaoSteps } from "../components/useConvocacaoSteps";
+import { CabecalhoPassosConvocacao } from "../components/CabecalhoPassosConvocacao";
 import { useAgenda } from "./hooks/useAgenda";
 import { AppButton, StyledCardWithoutBorder } from '@/components/ui';
 import {
@@ -37,7 +35,6 @@ import { usePatchPassoProcessoConvocacao } from "../hooks/usePatchPassoProcessoC
 const { Text } = Typography;
 
 const AgendaTela: React.FC = () => {
-  const { token } = theme.useToken();
   const navigate = useNavigate();
   const { can } = useGetPermissions();
   const canAddImportacaoArquivoVagas = can("add_importacaoarquivovagas");
@@ -170,7 +167,6 @@ const AgendaTela: React.FC = () => {
 
   return (
     <>
-      <ConvocacaoStepsGlobalStyle />
       <AgendaGlobalStyles />
       <BaseTela
         breadcrumbItems={breadcrumbItems}
@@ -186,9 +182,11 @@ const AgendaTela: React.FC = () => {
           </AppButton>
         }
       >
-        <StyledCardWithoutBorder  title={<Text style={{ fontWeight: '400', color: token.colorTextSecondary }}>Processo de convocação de candidatos</Text>} variant="borderless">
-          <Steps className="convocacao-steps" current={current} items={stepItems} onChange={handleStepChange} />
-        </StyledCardWithoutBorder>
+        <CabecalhoPassosConvocacao
+          current={current}
+          items={stepItems}
+          onChange={handleStepChange}
+        />
 
         <StyledCardWithoutBorder
           style={{ marginTop: "1.25rem" }}
