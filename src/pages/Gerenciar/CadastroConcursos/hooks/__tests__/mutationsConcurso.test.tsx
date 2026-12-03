@@ -34,10 +34,11 @@ const criarWrapper = () => {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
   const invalidateSpy = jest.spyOn(queryClient, "invalidateQueries");
+  const setQueryDataSpy = jest.spyOn(queryClient, "setQueryData");
   const wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
-  return { wrapper, invalidateSpy };
+  return { wrapper, invalidateSpy, setQueryDataSpy };
 };
 
 const erroDuplicado = {
@@ -96,9 +97,10 @@ describe("usePostConcurso", () => {
 describe("usePatchConcurso", () => {
   const uuid = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
 
-  it("chama patchConcurso com uuid/payload, invalida a listagem, marca o detalhe stale e notifica sucesso", async () => {
-    mockPatchConcurso.mockReturnValue({ response: Promise.resolve({}) });
-    const { wrapper, invalidateSpy } = criarWrapper();
+  it("chama patchConcurso com uuid/payload, invalida a listagem, atualiza o cache do detalhe e notifica sucesso", async () => {
+    const resposta = { uuid, ...payload };
+    mockPatchConcurso.mockReturnValue({ response: Promise.resolve(resposta) });
+    const { wrapper, invalidateSpy, setQueryDataSpy } = criarWrapper();
 
     const { result } = renderHook(() => usePatchConcurso(), { wrapper });
     result.current.mutate({ uuid, payload });
@@ -108,11 +110,10 @@ describe("usePatchConcurso", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["listarConcursos"],
     });
-    
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ["getConcursoByUuid", uuid],
-      refetchType: "none",
-    });
+    expect(setQueryDataSpy).toHaveBeenCalledWith(
+      ["getConcursoByUuid", uuid],
+      resposta
+    );
     expect(mockNotification.success).toHaveBeenCalled();
   });
 

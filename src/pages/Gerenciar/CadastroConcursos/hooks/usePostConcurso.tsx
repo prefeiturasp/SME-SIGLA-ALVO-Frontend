@@ -11,12 +11,15 @@ export const usePostConcurso = (silencioso = false) => {
   return useMutation({
     mutationFn: (payload: Partial<IConcursoPayload>) =>
       API.Concursos.postConcurso(payload).response,
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["listarConcursos"] });
+      if (data?.uuid) {
+        queryClient.setQueryData(["getConcursoByUuid", data.uuid], data);
+      }
       if (silencioso) return;
       notification.success({
-        message: "Concurso cadastrado",
-        description: "O concurso foi cadastrado com sucesso!",
+        message: "Sucesso!",
+        description: "O concurso foi criado.",
         placement: "top",
         duration: 3.5,
       });
@@ -24,9 +27,9 @@ export const usePostConcurso = (silencioso = false) => {
     onError: (error) => {
       if (ehErroNumeroProcessoDuplicado(error)) return;
       notification.error({
-        message: "Erro ao cadastrar",
+        message: "Erro!",
         description:
-          "Ocorreu um erro ao cadastrar o concurso. Tente novamente.",
+          "Não conseguimos criar o concurso. Por favor, tente novamente!",
         placement: "top",
         duration: 3.5,
       });
