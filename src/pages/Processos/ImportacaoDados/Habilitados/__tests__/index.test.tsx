@@ -627,11 +627,11 @@ describe('LayoutPadrao Component', () => {
       </TestWrapper>
     );
 
-    expect(screen.getAllByText('Ordem')).toHaveLength(2);
-    expect(screen.getAllByText('Campo')).toHaveLength(2);
-    expect(screen.getAllByText('Tipo de dado')).toHaveLength(2);
-    expect(screen.getAllByText('Tamanho')).toHaveLength(2);
-    expect(screen.getAllByText('Regras de validação')).toHaveLength(2);
+    expect(screen.getAllByText('Ordem')).toHaveLength(1);
+    expect(screen.getAllByText('Campo')).toHaveLength(1);
+    expect(screen.getAllByText('Tipo de dado')).toHaveLength(1);
+    expect(screen.getAllByText('Tamanho')).toHaveLength(1);
+    expect(screen.getAllByText('Regras de validação')).toHaveLength(1);
 
     // Verifica alguns dados da tabela
     expect(screen.getAllByText('Código de inscrição')).toHaveLength(1);

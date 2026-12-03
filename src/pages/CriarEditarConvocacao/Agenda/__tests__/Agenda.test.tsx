@@ -311,9 +311,13 @@ describe('AgendaTela', () => {
       expect(screen.getByTestId('breadcrumb-item-2')).toHaveTextContent('Nova Convocação');
     });
 
-    it('deve renderizar o Steps com step atual 2', () => {
+    it('deve renderizar o StepsCards com step Agendar em andamento', () => {
       renderWithProviders(<AgendaTela />);
-      
+
+      expect(screen.getByText('Processo de convocação de candidatos')).toBeInTheDocument();
+      const passoAtual = screen.getByRole('listitem', { current: 'step' });
+      expect(passoAtual).toHaveTextContent('Agendar');
+      expect(passoAtual).toHaveTextContent('Em andamento');
       expect(screen.getByTestId('current-step')).toHaveTextContent('2');
     });
 
