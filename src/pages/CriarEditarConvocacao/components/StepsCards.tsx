@@ -21,9 +21,9 @@ function estadoDoPasso(
   return "disponivel";
 }
 
-function rotuloStatus(estado: EstadoPasso): string {
+function rotuloStatus(estado: EstadoPasso, rotuloConcluido = "Concluído"): string {
   if (estado === "ativo") return "Em andamento";
-  if (estado === "concluido") return "Concluído";
+  if (estado === "concluido") return rotuloConcluido;
   if (estado === "disponivel") return "Disponível";
   return "Indisponível";
 }
@@ -128,12 +128,14 @@ export interface StepsCardsProps {
   current: number;
   items: PassoRetangularItem[];
   onChange?: (index: number) => void;
+  rotuloConcluido?: string;
 }
 
 export function StepsCards({
   current,
   items,
   onChange,
+  rotuloConcluido = "Concluído",
 }: StepsCardsProps) {
   return (
     <Lista role="list">
@@ -160,7 +162,9 @@ export function StepsCards({
             </Numero>
             <Textos>
               <TituloPasso $estado={estado}>{item.title}</TituloPasso>
-              <StatusPasso $estado={estado}>{rotuloStatus(estado)}</StatusPasso>
+              <StatusPasso $estado={estado}>
+                {rotuloStatus(estado, rotuloConcluido)}
+              </StatusPasso>
             </Textos>
             <IconeDireita $estado={estado} aria-hidden>
               {bloqueado ? <LockOutlined /> : <ArrowRightOutlined />}

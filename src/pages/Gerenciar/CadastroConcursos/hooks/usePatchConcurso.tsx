@@ -4,7 +4,7 @@ import { API } from "../../../../services";
 import type { IConcursoPayload } from "../../../../services/resources/concursos/IConcursos";
 import { ehErroNumeroProcessoDuplicado } from "../utils/erroConcurso";
 
-export const usePatchConcurso = (silencioso = false) => {
+export const usePatchConcurso = (silencioso = false, criacao = false) => {
   const queryClient = useQueryClient();
   const { notification } = App.useApp();
 
@@ -16,12 +16,9 @@ export const usePatchConcurso = (silencioso = false) => {
       uuid: string;
       payload: Partial<IConcursoPayload>;
     }) => API.Concursos.patchConcurso(uuid, payload).response,
-    onSuccess: (_data, { uuid }) => {
+    onSuccess: (data, { uuid }) => {
       queryClient.invalidateQueries({ queryKey: ["listarConcursos"] });
-      queryClient.invalidateQueries({
-        queryKey: ["getConcursoByUuid", uuid],
-        refetchType: "none",
-      });
+      queryClient.setQueryData(["getConcursoByUuid", uuid], data);
       if (silencioso) return;
       notification.success({
         message: "Concurso atualizado",
@@ -33,9 +30,10 @@ export const usePatchConcurso = (silencioso = false) => {
     onError: (error) => {
       if (ehErroNumeroProcessoDuplicado(error)) return;
       notification.error({
-        message: "Erro ao salvar",
-        description:
-          "Ocorreu um erro ao salvar as alterações. Tente novamente.",
+        message: criacao ? "Erro!" : "Erro ao salvar",
+        description: criacao
+          ? "Não conseguimos criar o concurso. Por favor, tente novamente!"
+          : "Ocorreu um erro ao salvar as alterações. Tente novamente.",
         placement: "top",
         duration: 3.5,
       });
