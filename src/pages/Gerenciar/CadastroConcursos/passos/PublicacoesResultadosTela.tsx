@@ -102,10 +102,6 @@ const PublicacoesResultadosTela: React.FC = () => {
     stepItems,
     handleStepChange,
     temEtapasSeguintesConcluidas,
-    modalAlteracoesAberto,
-    confirmarDescarte,
-    confirmarSalvamento,
-    cancelarNavegacao,
   } = useConcursoSteps({
     uuid,
     concurso,
@@ -114,8 +110,6 @@ const PublicacoesResultadosTela: React.FC = () => {
       navigate(path, opcoesNavegacaoConcurso(houveAlteracaoAnterior)),
     getStepPath,
     liberarTodos: isEdicao,
-    isDirty,
-    onSalvarAntesDeNavegar: salvarEIrPara,
   });
 
   const breadcrumbItems = [
@@ -152,11 +146,6 @@ const PublicacoesResultadosTela: React.FC = () => {
         current={current}
         items={stepItems}
         onChange={handleStepChange}
-        modalAlteracoesAberto={modalAlteracoesAberto}
-        salvando={patchConcurso.isPending}
-        onSalvarAlteracoes={confirmarSalvamento}
-        onDescartarAlteracoes={confirmarDescarte}
-        onCancelarNavegacao={cancelarNavegacao}
       />
 
       <StyledCardWithoutBorder

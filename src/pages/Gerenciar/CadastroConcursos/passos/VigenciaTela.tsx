@@ -66,35 +66,7 @@ const VigenciaTela: React.FC = () => {
     );
   };
 
-  const salvarEIrPara = (destino: number) =>
-    handleSubmit((valores) => {
-      if (!uuidRota) return;
-
-      const payload = bloqueado
-        ? montarPayloadVigenciaLiberada(valores)
-        : montarPayloadPasso3(valores);
-
-      patchConcurso.mutate(
-        { uuid: uuidRota, payload },
-        {
-          onSuccess: () => {
-            navigate(
-              getStepPath(destino, uuid) ?? ROTA_LISTAGEM_CONCURSOS,
-              opcoesNavegacaoConcurso(true)
-            );
-          },
-        }
-      );
-    })();
-
-  const {
-    stepItems,
-    handleStepChange,
-    modalAlteracoesAberto,
-    confirmarDescarte,
-    confirmarSalvamento,
-    cancelarNavegacao,
-  } = useConcursoSteps({
+  const { stepItems, handleStepChange } = useConcursoSteps({
     uuid,
     concurso,
     currentStepIndex: current,
@@ -102,8 +74,6 @@ const VigenciaTela: React.FC = () => {
       navigate(path, opcoesNavegacaoConcurso(houveAlteracaoAnterior)),
     getStepPath,
     liberarTodos: isEdicao,
-    isDirty,
-    onSalvarAntesDeNavegar: salvarEIrPara,
   });
 
   const breadcrumbItems = [
@@ -159,11 +129,6 @@ const VigenciaTela: React.FC = () => {
         current={current}
         items={stepItems}
         onChange={handleStepChange}
-        modalAlteracoesAberto={modalAlteracoesAberto}
-        salvando={patchConcurso.isPending}
-        onSalvarAlteracoes={confirmarSalvamento}
-        onDescartarAlteracoes={confirmarDescarte}
-        onCancelarNavegacao={cancelarNavegacao}
       />
 
       <StyledCardWithoutBorder
