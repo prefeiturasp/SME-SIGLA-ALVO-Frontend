@@ -267,9 +267,13 @@ describe('SelecaoCargos', () => {
       expect(screen.getByTestId('breadcrumb-item-3')).toHaveTextContent('Nova Convocação');
     });
 
-    it('deve renderizar o Steps com step atual 1', () => {
+    it('deve renderizar o StepsCards com step de selecao em andamento', () => {
       renderWithProviders(<SelecaoCargos />);
-      
+
+      expect(screen.getByText('Processo de convocação de candidatos')).toBeInTheDocument();
+      const passoAtual = screen.getByRole('listitem', { current: 'step' });
+      expect(passoAtual).toHaveTextContent('Seleção e configuração dos cargos');
+      expect(passoAtual).toHaveTextContent('Em andamento');
       expect(screen.getByTestId('current-step')).toHaveTextContent('1');
     });
 
