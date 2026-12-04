@@ -146,6 +146,7 @@ const PublicacoesResultadosTela: React.FC = () => {
         current={current}
         items={stepItems}
         onChange={handleStepChange}
+        isEdicao={isEdicao}
       />
 
       <StyledCardWithoutBorder
