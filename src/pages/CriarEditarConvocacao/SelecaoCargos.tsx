@@ -90,6 +90,11 @@ const SelecaoCargos: React.FC = () => {
             steps={steps}
             next={next}
             prev={prev}
+            onSalvar={() => navigate("/processos/convocacao/")}
+            isEdit={isEdit || !!uuid}
+            canSalvar={false}
+            canSalvarEAvancar
+            canVoltar
             onCancel={() => console.log("cancelado!")}
           />
         </StyledCardWithoutBorder>

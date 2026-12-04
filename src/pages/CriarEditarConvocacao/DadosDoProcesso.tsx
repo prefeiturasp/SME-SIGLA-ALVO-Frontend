@@ -115,6 +115,16 @@ const DadosDoProcesso: React.FC = () => {
     })();
   };
 
+  const salvar = async () => {
+    await handleSubmit(async (formData) => {
+      if (hasEdits) {
+        await patchProcessoFromForm(formData);
+      }
+      message.success("Alterações salvas com sucesso.");
+      navigate("/processos/convocacao/");
+    })();
+  };
+
   const prev = () => {
     console.log("voltar");
   };
@@ -164,14 +174,16 @@ const DadosDoProcesso: React.FC = () => {
           </div>
 
           <StepActions
-          
             current={current}
             steps={steps}
             next={next}
             prev={prev}
+            onSalvar={salvar}
+            isEdit={isEdit || !!uuid}
             loading={false}
+            canSalvar={canAddProcessoConvocacao && hasEdits}
             canSalvarEAvancar={canAddProcessoConvocacao}
-            canVoltar={canViewProcessoConvocacao}            
+            canVoltar={canViewProcessoConvocacao}
             onCancel={cancel}
           />
         </StyledCardWithoutBorder>

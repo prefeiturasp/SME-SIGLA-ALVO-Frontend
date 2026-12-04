@@ -68,6 +68,7 @@ const AgendaTela: React.FC = () => {
     cargoParaExpandir,
     limparExpansao,
     salvarAgendasNoBackend,
+    hasEdits,
     uuid,
     temPeriodosAgenda,
     setValue,
@@ -76,7 +77,7 @@ const AgendaTela: React.FC = () => {
   } = useAgenda();
   const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao();
 
-  const isEdit = false;
+  const isEdit = !!uuid;
   const breadcrumbItems = [
     {
       title: (
@@ -105,7 +106,6 @@ const AgendaTela: React.FC = () => {
   ] as TitleItem[];
 
   const current = 2;
-  const hasEdits = periodosList.some((periodo) => !periodo.uuid);
   const { passoAtual, stepItems, handleStepChange, markStepCompleted } = useConvocacaoSteps({
     uuid,
     currentStepIndex: current,
@@ -126,6 +126,14 @@ const AgendaTela: React.FC = () => {
         markStepCompleted(3);
         navigate(`/processos/convocacao/editar/${uuid}/resumo`);
       }
+  };
+
+  const salvar = async () => {
+    const sucesso = await salvarAgendasNoBackend();
+    if (sucesso) {
+      message.success("Alterações salvas com sucesso.");
+      navigate("/processos/convocacao/");
+    }
   };
 
   const prev = () => {
@@ -325,7 +333,10 @@ const AgendaTela: React.FC = () => {
             steps={steps}
             next={next}
             prev={prev}
+            onSalvar={salvar}
+            isEdit={isEdit}
             onCancel={() => navigate(`/processos/convocacao`)}
+            canSalvar={canChangeProcessoConvocacao && hasEdits}
             canSalvarEAvancar={canChangeProcessoConvocacao}
             canVoltar={canChangeProcessoConvocacao}
             temPeriodosAgenda={temPeriodosAgenda()}
