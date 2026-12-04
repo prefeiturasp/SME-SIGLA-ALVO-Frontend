@@ -135,6 +135,7 @@ jest.mock('../hooks/useAgenda', () => ({
     cargoParaExpandir: null,
     limparExpansao: mockLimparExpansao,
     salvarAgendasNoBackend: mockSalvarAgendasNoBackend,
+    hasEdits: false,
     uuid: 'test-uuid-123',
     temPeriodosAgenda: () => false,
   })),
@@ -189,7 +190,17 @@ jest.mock('../components/AgendaTabela', () => ({
 
 // Mock do StepActions
 jest.mock('../../components/StepActions', () => ({
-  StepActions: ({ current, next, prev, onCancel, canSalvarEAvancar, canVoltar }: any) => (
+  StepActions: ({
+    current,
+    next,
+    prev,
+    onCancel,
+    onSalvar,
+    isEdit,
+    canSalvarEAvancar,
+    canVoltar,
+    canSalvar,
+  }: any) => (
     <div data-testid="step-actions">
       <button data-testid="btn-next" onClick={next} disabled={!canSalvarEAvancar}>
         Avançar
@@ -200,6 +211,15 @@ jest.mock('../../components/StepActions', () => ({
       <button data-testid="btn-cancel" onClick={onCancel}>
         Cancelar
       </button>
+      {isEdit && onSalvar ? (
+        <button
+          data-testid="btn-salvar"
+          onClick={onSalvar}
+          disabled={!canSalvar}
+        >
+          Salvar
+        </button>
+      ) : null}
       <div data-testid="current-step">{current}</div>
     </div>
   ),
@@ -308,7 +328,7 @@ describe('AgendaTela', () => {
       const breadcrumb = screen.getByTestId('breadcrumb');
       expect(breadcrumb).toBeInTheDocument();
       expect(breadcrumb).toHaveAttribute('data-count', '3');
-      expect(screen.getByTestId('breadcrumb-item-2')).toHaveTextContent('Nova Convocação');
+      expect(screen.getByTestId('breadcrumb-item-2')).toHaveTextContent('Editar Convocação');
     });
 
     it('deve renderizar o StepsCards com step Agendar em andamento', () => {
@@ -610,6 +630,58 @@ describe('AgendaTela', () => {
       fireEvent.click(prevButton);
       
       expect(mockNavigate).toHaveBeenCalledWith('/processos/convocacao/editar/test-uuid-123/selecao-cargos');
+    });
+
+    it('exibe Salvar desabilitado sem alteracoes', () => {
+      renderWithProviders(<AgendaTela />);
+      expect(screen.getByTestId('btn-salvar')).toBeDisabled();
+    });
+
+    it('navega para listagem ao clicar em Salvar com alteracoes', async () => {
+      const { useAgenda } = require('../hooks/useAgenda');
+      useAgenda.mockReturnValue({
+        processoConvocacaoData: mockProcessoConvocacaoData,
+        processoConvocacaoIsLoading: false,
+        cargosAdicionados: mockCargosAdicionados,
+        handleAgendarCargo: mockHandleAgendarCargo,
+        agendaAberto: null,
+        handleFecharAgenda: mockHandleFecharAgenda,
+        control: {},
+        formErrors: {},
+        isRetardatario: false,
+        setIsRetardatario: mockSetIsRetardatario,
+        periodosList: mockPeriodosList,
+        watchedFields: mockWatchedFields,
+        getErrorMessage: (error: any) => error?.message || 'Erro',
+        isAgendaComplete: () => true,
+        isBotaoAdicionarHabilitado: () => true,
+        handleAdicionarPeriodo: mockHandleAdicionarPeriodo,
+        handleRemoverPeriodo: mockHandleRemoverPeriodo,
+        editingKey: null,
+        isEditing: () => false,
+        edit: mockEdit,
+        cancelEdit: mockCancelEdit,
+        saveEdit: mockSaveEdit,
+        calcularIntervaloClassificacao: mockCalcularIntervaloClassificacao,
+        verificarConflitoTempoReal: mockVerificarConflitoTempoReal,
+        validarRedistribuicaoClassificacao: mockValidarRedistribuicaoClassificacao,
+        cargoParaExpandir: null,
+        limparExpansao: mockLimparExpansao,
+        salvarAgendasNoBackend: mockSalvarAgendasNoBackend,
+        hasEdits: true,
+        uuid: 'test-uuid-123',
+        temPeriodosAgenda: () => true,
+      });
+      mockSalvarAgendasNoBackend.mockResolvedValue(true);
+      mockNavigate.mockClear();
+
+      renderWithProviders(<AgendaTela />);
+      fireEvent.click(screen.getByTestId('btn-salvar'));
+
+      await waitFor(() => {
+        expect(mockSalvarAgendasNoBackend).toHaveBeenCalled();
+        expect(mockNavigate).toHaveBeenCalledWith('/processos/convocacao/');
+      });
     });
 
     it('deve navegar para convocação quando cancel é chamado', () => {

@@ -66,7 +66,7 @@ const SelecaoCargos: React.FC = () => {
     hasEdits,
   } = useSelecaoCargo();
   const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao();
-  const isEdit = false;
+  const isEdit = !!uuid;
   const breadcrumbItems = [
     {
       title: (
@@ -133,6 +133,15 @@ const SelecaoCargos: React.FC = () => {
       navigate(`/processos/convocacao/editar/${uuid}/agenda`);
     }
   };
+
+  const salvar = async () => {
+    const sucesso = await salvarCargosNoBackend();
+    if (sucesso) {
+      message.success("Alterações salvas com sucesso.");
+      navigate("/processos/convocacao/");
+    }
+  };
+
   const prev = () => {
     navigate(`/processos/convocacao/editar/${uuid}/dados-processo`)
   };
@@ -417,7 +426,10 @@ const SelecaoCargos: React.FC = () => {
             steps={steps}
             next={next}
             prev={prev}
-             canSalvarEAvancar={canChangeProcessoConvocacao && cargosAdicionados.length > 0}
+            onSalvar={salvar}
+            isEdit={isEdit}
+            canSalvar={canChangeProcessoConvocacao && hasEdits}
+            canSalvarEAvancar={canChangeProcessoConvocacao && cargosAdicionados.length > 0}
             canVoltar={canChangeProcessoConvocacao}
             onCancel={cancel}
           />

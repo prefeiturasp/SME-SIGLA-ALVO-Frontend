@@ -12,6 +12,7 @@ const mockSetValue = jest.fn();
 const mockReset = jest.fn();
 const mockTrigger = jest.fn();
 const mockMutateAsyncPost = jest.fn();
+const mockMutateAsyncPatch = jest.fn();
 const mockMutateAsyncDelete = jest.fn();
 const mockNotificationError = jest.fn();
 const mockGetCargosProcesso = jest.fn();
@@ -62,6 +63,10 @@ jest.mock('../../SelecaoCargos/hooks/useGetConcursosPorUuid.tsx', () => ({
 
 jest.mock('../hooks/usePostAgenda', () => ({
   usePostAgenda: () => ({ mutateAsync: mockMutateAsyncPost }),
+}));
+
+jest.mock('../hooks/usePatchAgenda', () => ({
+  usePatchAgenda: () => ({ mutateAsync: mockMutateAsyncPatch }),
 }));
 
 jest.mock('../hooks/useDeleteAgenda', () => ({
@@ -528,6 +533,7 @@ describe('useAgenda - CriarEditarConvocacao', () => {
     act(() => {
       result.current.setPeriodosList([criarPeriodo({ uuid: undefined })]);
     });
+    expect(result.current.hasEdits).toBe(true);
 
     await act(async () => {
       expect(await result.current.salvarAgendasNoBackend()).toBe(true);
@@ -552,6 +558,61 @@ describe('useAgenda - CriarEditarConvocacao', () => {
       expect(await result.current.salvarAgendasNoBackend()).toBe(false);
     });
     expect(mockNotificationError).toHaveBeenCalled();
+  });
+
+  it('detecta edicao de horario e faz patch ao salvar', async () => {
+    carregarCargosPadrao();
+    mockAgendasData = {
+      results: [
+        {
+          uuid: 'agenda-api-1',
+          processo_convocacao_uuid: 'test-uuid',
+          processo_convocacao_nome: 'Processo',
+          cargo_uuid: cargoBase.uuid,
+          cargo_nome: cargoBase.nome,
+          data_escolha: '2024-01-15',
+          modalidade: 'Presencial',
+          escolha_em: '2024-01-15',
+          hora_convocacao_inicio: '08:00:00',
+          hora_convocacao_fim: '09:00:00',
+          classificacao: 10,
+          sessao: 'Sessão 1',
+          criado_em: '2024-01-01',
+          atualizado_em: '2024-01-01',
+        },
+      ],
+    };
+    mockMutateAsyncPatch.mockResolvedValue({});
+    mockMutateAsyncPost.mockClear();
+
+    const { result } = renderHook(() => useAgenda());
+    await aguardarCargos(result);
+    await waitFor(() => {
+      expect(result.current.periodosList.length).toBe(1);
+    });
+
+    expect(result.current.hasEdits).toBe(false);
+
+    act(() => {
+      result.current.setPeriodosList(
+        result.current.periodosList.map((periodo) => ({
+          ...periodo,
+          horaInicio: '10:00',
+          horaFim: '11:00',
+          horario: '10:00 às 11:00',
+        })),
+      );
+    });
+
+    expect(result.current.hasEdits).toBe(true);
+
+    await act(async () => {
+      expect(await result.current.salvarAgendasNoBackend()).toBe(true);
+    });
+
+    expect(mockMutateAsyncPatch).toHaveBeenCalled();
+    expect(mockMutateAsyncPost).not.toHaveBeenCalled();
+    expect(result.current.hasEdits).toBe(false);
   });
 
   it('deve carregar cargos, sincronizar agendas e limpar agenda aberta', async () => {
