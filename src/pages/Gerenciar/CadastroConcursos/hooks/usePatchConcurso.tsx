@@ -21,8 +21,8 @@ export const usePatchConcurso = (silencioso = false, criacao = false) => {
       queryClient.setQueryData(["getConcursoByUuid", uuid], data);
       if (silencioso) return;
       notification.success({
-        message: "Concurso atualizado",
-        description: "As alterações foram salvas com sucesso!",
+        message: "Sucesso!",
+        description: "As alterações foram salvas.",
         placement: "top",
         duration: 3.5,
       });
@@ -30,10 +30,10 @@ export const usePatchConcurso = (silencioso = false, criacao = false) => {
     onError: (error) => {
       if (ehErroNumeroProcessoDuplicado(error)) return;
       notification.error({
-        message: criacao ? "Erro!" : "Erro ao salvar",
+        message: "Erro!",
         description: criacao
           ? "Não conseguimos criar o concurso. Por favor, tente novamente!"
-          : "Ocorreu um erro ao salvar as alterações. Tente novamente.",
+          : "Não conseguimos salvar as alterações. Por favor, tente novamente!",
         placement: "top",
         duration: 3.5,
       });

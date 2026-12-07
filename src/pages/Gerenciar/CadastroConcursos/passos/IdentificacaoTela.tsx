@@ -186,6 +186,8 @@ const IdentificacaoTela: React.FC = () => {
         current={current}
         items={stepItems}
         onChange={handleStepChange}
+        isEdicao={isEdicao}
+        exibirAlertaBloqueado={bloqueado}
       />
 
       <StyledCardWithoutBorder

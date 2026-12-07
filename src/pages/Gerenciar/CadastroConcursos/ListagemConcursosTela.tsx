@@ -30,10 +30,10 @@ const ListagemConcursosTela: React.FC = () => {
     const criado = obterTipoFeedback(location.state) === "criado";
 
     notification.success({
-      message: criado ? "Sucesso!" : "Concurso atualizado",
+      message: "Sucesso!",
       description: criado
         ? "O concurso foi criado."
-        : "As alterações foram salvas com sucesso!",
+        : "As alterações foram salvas.",
       placement: "top",
       duration: 3.5,
     });

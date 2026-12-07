@@ -42,8 +42,7 @@ export function useConcursoSteps(params: UseConcursoStepsParams) {
           !anteriorConcluida;
 
         const isFinished =
-          index !== currentStepIndex &&
-          (concluida || (liberarTodos && index < currentStepIndex));
+          index !== currentStepIndex && (concluida || liberarTodos);
 
         return {
           title: item.title,
