@@ -1,7 +1,5 @@
 import React from "react";
 import {
-  Steps,
-  theme,
   Typography,
   Row,
   Col,
@@ -19,8 +17,8 @@ import BaseTela, { type TitleItem } from "../../Base/BaseTela";
 import { useNavigate } from "react-router-dom";
 import { StepActions } from "../components/StepActions";
 import { steps } from "../components/StepsNames";
-import { ConvocacaoStepsGlobalStyle } from "@/components/ui";
 import { useConvocacaoSteps } from "../components/useConvocacaoSteps";
+import { CabecalhoPassosConvocacao } from "../components/CabecalhoPassosConvocacao";
 import BuscarCandidatosModal from "./BuscarCandidatosModal";
 import { useSelecaoCargo } from "./hooks/useSelecaoCargo";
 import { AppButton, AppIconButton, DeleteActionIcon, EditActionIcon, AppFormItem, StyledSelect, StyledCardWithoutBorder } from '@/components/ui';
@@ -41,7 +39,6 @@ const { Option } = Select;
 
 
 const SelecaoCargos: React.FC = () => {
-  const { token } = theme.useToken();
   const navigate = useNavigate();
   const { can } = useGetPermissions();
   const canChangeProcessoConvocacao = can("change_processoconvocacao");
@@ -69,7 +66,7 @@ const SelecaoCargos: React.FC = () => {
     hasEdits,
   } = useSelecaoCargo();
   const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao();
-  const isEdit = false;
+  const isEdit = !!uuid;
   const breadcrumbItems = [
     {
       title: (
@@ -136,6 +133,15 @@ const SelecaoCargos: React.FC = () => {
       navigate(`/processos/convocacao/editar/${uuid}/agenda`);
     }
   };
+
+  const salvar = async () => {
+    const sucesso = await salvarCargosNoBackend();
+    if (sucesso) {
+      message.success("Alterações salvas com sucesso.");
+      navigate("/processos/convocacao/");
+    }
+  };
+
   const prev = () => {
     navigate(`/processos/convocacao/editar/${uuid}/dados-processo`)
   };
@@ -165,7 +171,6 @@ const SelecaoCargos: React.FC = () => {
 
   return (
     <>
-      <ConvocacaoStepsGlobalStyle />
       <BaseTela
         breadcrumbItems={breadcrumbItems}
         title="Nova convocação"
@@ -180,9 +185,11 @@ const SelecaoCargos: React.FC = () => {
           </AppButton>
         }
       >
-        <StyledCardWithoutBorder  title={<Text style={{ fontWeight: '400', color: token.colorTextSecondary }}>Processo de convocação de candidatos</Text>} variant="borderless">
-          <Steps className="convocacao-steps" current={current} items={stepItems} onChange={handleStepChange} />
-        </StyledCardWithoutBorder>
+        <CabecalhoPassosConvocacao
+          current={current}
+          items={stepItems}
+          onChange={handleStepChange}
+        />
 
         <StyledCardWithoutBorder
           style={{ marginTop: "1.25rem" }}
@@ -419,7 +426,10 @@ const SelecaoCargos: React.FC = () => {
             steps={steps}
             next={next}
             prev={prev}
-             canSalvarEAvancar={canChangeProcessoConvocacao && cargosAdicionados.length > 0}
+            onSalvar={salvar}
+            isEdit={isEdit}
+            canSalvar={canChangeProcessoConvocacao && hasEdits}
+            canSalvarEAvancar={canChangeProcessoConvocacao && cargosAdicionados.length > 0}
             canVoltar={canChangeProcessoConvocacao}
             onCancel={cancel}
           />

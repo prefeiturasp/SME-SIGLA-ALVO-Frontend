@@ -1,13 +1,13 @@
 import React, { useMemo } from "react";
-import { Collapse, Steps, theme, Typography } from "antd";
+import { Collapse, Typography } from "antd";
 import BaseTela, { type TitleItem } from "../Base/BaseTela";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 
 import { UserSwitchOutlined } from "@ant-design/icons";
 import { StepActions } from "./components/StepActions";
 import { steps } from "./components/StepsNames";
-import { ConvocacaoStepsGlobalStyle } from "@/components/ui";
 import { useConvocacaoSteps } from "./components/useConvocacaoSteps";
+import { CabecalhoPassosConvocacao } from "./components/CabecalhoPassosConvocacao";
 import ResumoDoProcesso from "./Resumo/ResumoDoProcesso";
 import ResumoAgendaTabela from "./Resumo/ResumoAgendaTabela";
 import useConvocacaoById from "../Processos/ConvocacaoCandidatos/hooks/useConvocacaoById";
@@ -58,7 +58,6 @@ const Resumo: React.FC = () => {
   const { can } = useGetPermissions();
   const canChangeProcessoConvocacao = can("change_processoconvocacao");
   const canAddImportacaoArquivoVagas = can("add_importacaoarquivovagas");
-  const { token } = theme.useToken();
   const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao();
 
   const { uuid } = useParams<{ uuid: string }>();
@@ -213,7 +212,6 @@ const Resumo: React.FC = () => {
   };
   return (
     <>
-      <ConvocacaoStepsGlobalStyle />
       <BaseTela
         breadcrumbItems={breadcrumbItems}
         title={isViewOnlyResumo ? "Resumo do processo" : "Nova convocação"}
@@ -229,12 +227,11 @@ const Resumo: React.FC = () => {
         }
       >
         {!isViewOnlyResumo && (
-          <StyledCardWithoutBorder
-            title={<Text style={{ fontWeight: '400', color: token.colorTextSecondary }}>Processo de convocação de candidatos</Text>}
-            variant="borderless"
-          >
-            <Steps className="convocacao-steps" current={current} items={stepItems} onChange={handleStepChange} />
-          </StyledCardWithoutBorder>
+          <CabecalhoPassosConvocacao
+            current={current}
+            items={stepItems}
+            onChange={handleStepChange}
+          />
         )}
 
         <StyledCardWithoutBorder

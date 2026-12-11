@@ -4,13 +4,15 @@ import type { AxiosRequestConfig } from "axios";
 
 export const useGetConcursoByUuid = (
   uuid: string,
-  axiosRequestConfig?: AxiosRequestConfig
+  axiosRequestConfig?: AxiosRequestConfig,
+  options?: { staleTime?: number; refetchOnWindowFocus?: boolean }
 ) => {
   const { data: concursoData, isLoading: concursoIsLoading } = useQuery({
     queryKey: ["getConcursoByUuid", uuid],
     queryFn: ({ signal }) =>
       API.Concursos.getConcursoByUuid(uuid, { signal, ...axiosRequestConfig }).response,
-    staleTime: 0,
+    staleTime: options?.staleTime ?? 0,
+    refetchOnWindowFocus: options?.refetchOnWindowFocus ?? false,
     retry: 0,
     enabled: !!uuid
   });

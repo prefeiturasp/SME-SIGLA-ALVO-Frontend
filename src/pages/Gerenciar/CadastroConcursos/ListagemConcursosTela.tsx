@@ -9,7 +9,7 @@ import { useListarConcursos } from "./hooks/useListarConcursos";
 import { AppButton, BuscaProcessosTitle, ConteudoPagina } from "@/components/ui";
 import { ConcursoTabelaWrapper } from "@/design-system/estilos";
 import type { IConcursoFiltros } from "../../../services/resources/concursos/IConcursos";
-import { seHouveAlteracao } from "./hooks/useModoConcurso";
+import { obterTipoFeedback, seHouveAlteracao } from "./hooks/useModoConcurso";
 
 const { Text } = Typography;
 
@@ -27,9 +27,13 @@ const ListagemConcursosTela: React.FC = () => {
     }
     notificacaoExibidaRef.current = true;
 
+    const criado = obterTipoFeedback(location.state) === "criado";
+
     notification.success({
-      message: "Concurso atualizado",
-      description: "As alterações foram salvas com sucesso!",
+      message: "Sucesso!",
+      description: criado
+        ? "O concurso foi criado."
+        : "As alterações foram salvas.",
       placement: "top",
       duration: 3.5,
     });

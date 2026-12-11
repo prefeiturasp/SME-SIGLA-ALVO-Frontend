@@ -1447,7 +1447,7 @@ export const IconeSairCabecalho = styled.span`
   width: 28px;
   height: 28px;
   border-radius: 999px;
-  background: #0068bc;
+  background: #1c1d22;
   color: #ffffff;
 
   & svg {
