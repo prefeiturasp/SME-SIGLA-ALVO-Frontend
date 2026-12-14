@@ -18,7 +18,7 @@ Funcionalidade: Meus Dados — Alteração de Senha
   # Ao menos um caractere especial (#$@!%&*?)
   # Sem espaço em branco
   # Sem caracteres acentuados
-  # Senha usada nos testes: "Test@123" — valor de teste, nunca submetido (cancela sempre)
+  # Nova senha de teste: vem do .env (SIGLA_NOVA_SENHA_TESTE) — nunca submetida (cancela sempre)
 
   # CENÁRIO 1 — Preencher campos do modal de alteração de senha e cancelar
   @alterar-senha @preenchimento @cancelar @critico
@@ -28,8 +28,8 @@ Funcionalidade: Meus Dados — Alteração de Senha
     Quando clico em "Alterar senha" nos meus dados
     Então o modal de alterar senha é exibido
     Quando preencho a senha atual no modal de alterar senha
-    E preencho o campo "Nova senha" com "Test@123" no modal de alterar senha
-    E preencho o campo "Confirmação da nova senha" com "Test@123" no modal de alterar senha
+    E preencho o campo "Nova senha" com a nova senha de teste no modal de alterar senha
+    E preencho o campo "Confirmação da nova senha" com a nova senha de teste no modal de alterar senha
     E clico em "Cancelar" no modal de alterar senha
     Então o modal de alterar senha é fechado
     E permaneço na tela de meus dados
@@ -42,8 +42,8 @@ Funcionalidade: Meus Dados — Alteração de Senha
     Quando clico em "Alterar senha" nos meus dados
     Então o modal de alterar senha é exibido
     Quando preencho a senha atual no modal de alterar senha
-    E preencho o campo "Nova senha" com "Test@123" no modal de alterar senha
-    E preencho o campo "Confirmação da nova senha" com "Test@123" no modal de alterar senha
+    E preencho o campo "Nova senha" com a nova senha de teste no modal de alterar senha
+    E preencho o campo "Confirmação da nova senha" com a nova senha de teste no modal de alterar senha
     Quando fecho o modal de alterar senha pelo botão fechar
     Então o modal de alterar senha é fechado
     E permaneço na tela de meus dados

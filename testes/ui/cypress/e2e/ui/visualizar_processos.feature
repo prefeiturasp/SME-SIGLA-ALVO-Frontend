@@ -12,7 +12,7 @@ Funcionalidade: Visualizar Consulta de Convocação de Candidatos
   # BASE URL   : https://qa-sigla.sme.prefeitura.sp.gov.br/alvo
 
   # CENÁRIO 1 — Visualizar resumo do processo de convocação
-  @consulta-sucesso @visualizar
+  @consulta-sucesso @visualizar @esteira
   Cenário: Visualizar resumo do processo de convocação
     Dado que estou no dashboard
     Quando navego até a opção "Processos"

@@ -96,7 +96,18 @@ When('preencho a senha atual no modal de alterar senha', () => {
   cy.log('✅ Senha atual preenchida')
 })
 
-When('preencho o campo {string} com {string} no modal de alterar senha', (campo, valor) => {
+// Senha nunca vai escrita no cenário: o valor vem do .env (SIGLA_NOVA_SENHA_TESTE;
+// no Jenkins, da credencial cypress_env_sigla).
+When('preencho o campo {string} com a nova senha de teste no modal de alterar senha', (campo) => {
+  const novaSenha = Cypress.env('SIGLA_NOVA_SENHA_TESTE')
+  if (!novaSenha) {
+    throw new Error('Variável SIGLA_NOVA_SENHA_TESTE não definida no .env')
+  }
+  preencherCampoModalSenha(campo, novaSenha)
+  cy.log(`✅ Campo "${campo}" preenchido com a nova senha de teste`)
+})
+
+function preencherCampoModalSenha(campo, valor) {
   const xpath = campoXPathMap[semAcento(campo)]
 
   cy.wait(500)
@@ -118,8 +129,7 @@ When('preencho o campo {string} com {string} no modal de alterar senha', (campo,
       })
   }
   cy.wait(600)
-  cy.log(`✅ Campo "${campo}" preenchido com "${valor}"`)
-})
+}
 
 When('fecho o modal de alterar senha pelo botão fechar', () => {
   cy.get('body').then(($body) => {

@@ -1,6 +1,10 @@
 ﻿/// <reference types="cypress" />
 
 import { Given, When } from '@badeball/cypress-cucumber-preprocessor'
+import { registrarParaExclusao } from './limpeza_massa_api'
+
+// Concursos e autorizações criados aqui são excluídos ao fim do cenário pelo
+// After de limpeza_massa_api.js.
 
 
 Given('que a API de Concursos SIGLA está acessível', () => {
@@ -32,12 +36,15 @@ When('eu crio uma autorização CONCURSO com payload {string}', (payloadKey) => 
     
     cy.concurso_post(url, payload).then((res) => {
       cy.wrap(res).as('response')
-      
+      if (res.status === 201 && res.body.uuid) {
+        registrarParaExclusao('autorizacao', res.body.uuid)
+      }
+
       cy.log(`Response Status: ${res.status}`)
       cy.log(`Response Body: ${JSON.stringify(res.body, null, 2)}`)
-      
-      Cypress.log({ 
-        name: 'POST Autorização', 
+
+      Cypress.log({
+        name: 'POST Autorização',
         message: `Payload: ${payloadKey} → HTTP ${res.status}` 
       })
     })
@@ -51,6 +58,7 @@ Given('que tenho uma autorização CONCURSO publicada existente', () => {
 
     cy.concurso_post(url, payloads.autorizacaoPublicadaValida).then((res) => {
       expect(res.status, 'Setup: criar autorização deve retornar 201').to.eq(201)
+      registrarParaExclusao('autorizacao', res.body.uuid)
       cy.wrap(res.body.uuid).as('autorizacaoUuid')
       Cypress.log({ name: 'Setup Autorização', message: `UUID: ${res.body.uuid}` })
     })
@@ -98,9 +106,9 @@ When('eu crio um cargo CONCURSO com payload {string}', (payloadKey) => {
 When('eu crio um concurso CONCURSO com payload {string}', (payloadKey) => {
   cy.fixture('api/sigla_payloads').then((payloads) => {
     const base = payloads[payloadKey]
-    // numero_processo e codigo têm constraint de unicidade no backend e o
-    // teste não limpa o dado criado — gera valores únicos por execução para
-    // o cenário continuar repetível em runs subsequentes.
+    // numero_processo e codigo têm constraint de unicidade no backend — gera
+    // valores únicos por execução para o cenário continuar repetível mesmo se
+    // a limpeza de uma execução anterior tiver sido interrompida.
     const unico = Date.now() % 1000000
     const payload = {
       ...base,
@@ -120,6 +128,7 @@ When('eu crio um concurso CONCURSO com payload {string}', (payloadKey) => {
       
       // Salvar UUID do concurso criado para testes futuros
       if (res.status === 201 && res.body.uuid) {
+        registrarParaExclusao('concurso', res.body.uuid)
         cy.wrap(res.body.uuid).as('concursoUuid')
         cy.log(`Concurso UUID salvo: ${res.body.uuid}`)
       }

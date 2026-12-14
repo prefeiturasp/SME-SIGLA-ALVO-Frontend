@@ -51,7 +51,7 @@ Funcionalidade: Pesquisar Concursados
     Então o sistema exibe o concursado correspondente na pesquisa de concursados
 
   # CENÁRIO 3 — Consulta sem resultado
-  @busca-sem-resultado @negativo
+  @busca-sem-resultado @negativo @esteira
   Cenário: Consultar concursado com CPF inexistente não retorna registros
     Quando preencho o CPF "00000000000" na pesquisa de concursados
     E clico em "Filtrar" na pesquisa de concursados

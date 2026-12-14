@@ -61,12 +61,24 @@ const aumentarTamanhoDePagina = () => {
       const $dropdown = $body2.find('.ant-select-dropdown:visible')
       if ($dropdown.length === 0) return
       cy.wrap($dropdown.last()).find('.ant-select-item-option').last().click({ force: true })
-      cy.wait(800)
+      aguardarCarregamentoDaLista()
     })
   })
 }
 
+// Ao trocar o tamanho de página ou avançar de página, a tabela mostra o
+// spinner do Ant Design e, por baixo, a linha "Nenhum processo encontrado"
+// até a API responder. Ler as linhas nesse intervalo fazia a busca concluir
+// "paginação esgotada" com a requisição ainda pendente (execução de
+// 08/12/2026). Por isso, antes de ler, espera o spinner sumir. A pausa
+// inicial cobre o intervalo entre o clique e o spinner aparecer.
+const aguardarCarregamentoDaLista = () => {
+  cy.wait(300)
+  cy.get('.ant-table-wrapper .ant-spin-spinning', { timeout: 30000 }).should('not.exist')
+}
+
 const linhaPorProcesso = (nomeProcesso, paginasRestantes = 30) => {
+  aguardarCarregamentoDaLista()
   return cy.get('tbody tr:not(.ant-table-measure-row)', { timeout: 10000 }).then(($linhas) => {
     const $encontrada = $linhas.filter((_, el) => Cypress.$(el).text().includes(nomeProcesso))
     if ($encontrada.length > 0) {
@@ -81,7 +93,6 @@ const linhaPorProcesso = (nomeProcesso, paginasRestantes = 30) => {
         throw new Error(`Processo "${nomeProcesso}" não encontrado — paginação esgotada`)
       }
       cy.wrap($proximaPagina).click({ force: true })
-      cy.wait(600)
       return linhaPorProcesso(nomeProcesso, paginasRestantes - 1)
     })
   })

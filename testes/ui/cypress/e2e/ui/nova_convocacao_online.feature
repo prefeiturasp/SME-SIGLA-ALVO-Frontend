@@ -157,7 +157,7 @@ Funcionalidade: Processos — Convocação de Candidatos
     E o sistema exibe a tela "Nova convocação"
 
   # CENÁRIO 5 — Navegar até a lista de convocações pelo menu Processos
-  @navegacao @smoke
+  @navegacao @smoke @esteira
   Cenário: Navegar até a lista de convocações pelo menu Processos
     Dado que estou na página inicial do SIGLA
     Quando navego até a opção "Processos"
@@ -174,10 +174,10 @@ Funcionalidade: Processos — Convocação de Candidatos
     Quando clico em "Nova convocação" na lista de convocações
     Então o sistema exibe o formulário de nova convocação
     E o formulário exibe as etapas do processo:
-      | Dados do processo                   |
-      | Seleção e configuração dos cargos |
-      | Agendar                           |
-      | Resumo                            |
+      | Dados do processo       |
+      | Configuração dos cargos |
+      | Agendar                 |
+      | Resumo                  |
     E o formulário exibe os campos da etapa 1:
       | Concurso            |
       | Tipo de Escolha     |

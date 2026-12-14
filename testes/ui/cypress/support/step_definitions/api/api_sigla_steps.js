@@ -152,21 +152,6 @@ Then('o campo {string} da resposta deve ser um UUID válido', (campo) => {
 
 // ── Campos obrigatórios em listas ─────────────────────────────────────────────
 
-Then('cada carta de convocação deve ter os campos obrigatórios:', (dataTable) => {
-  const campos = dataTable.rawTable.slice(1).map((row) => row[0])
-  cy.get('@response').then((res) => {
-    const items = Array.isArray(res.body) ? res.body : (res.body.results || [])
-    if (items.length === 0) {
-      Cypress.log({ name: 'Campos obrigatórios', message: 'Lista vazia — validação ignorada' })
-      return
-    }
-    campos.forEach((campo) => {
-      expect(items[0], `Carta deve ter campo "${campo}"`).to.have.property(campo)
-    })
-    Cypress.log({ name: 'Campos obrigatórios', message: `Validados: ${campos.join(', ')}` })
-  })
-})
-
 Then('cada processo deve ter os campos obrigatórios:', (dataTable) => {
   const campos = dataTable.rawTable.slice(1).map((row) => row[0])
   cy.get('@response').then((res) => {
@@ -179,69 +164,6 @@ Then('cada processo deve ter os campos obrigatórios:', (dataTable) => {
       expect(items[0], `Processo deve ter campo "${campo}"`).to.have.property(campo)
     })
     Cypress.log({ name: 'Campos obrigatórios', message: `Validados: ${campos.join(', ')}` })
-  })
-})
-
-// ── CARTA DE CONVOCAÇÃO — setup e ações ──────────────────────────────────────
-
-When('eu crio uma carta de convocação com dados válidos', () => {
-  cy.fixture('api/sigla_payloads').then((payloads) => {
-    cy.sigla_post('/processos-convocacao/', payloads.processoConvocacao).then((processoRes) => {
-      const today = new Date()
-      const data = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`
-      const cartaBody = {
-        ...payloads.cartaConvocacao,
-        processo_uuid: processoRes.body.uuid,
-        processo_nome: processoRes.body.descricao || 'Processo Teste',
-        data,
-      }
-      cy.sigla_post('/carta-convocacao/', cartaBody).then((res) => {
-        cy.wrap(res).as('response')
-        if (res.status === 200 || res.status === 201) {
-          cy.wrap(res.body.historico_uuid).as('cartaUuid')
-        }
-        Cypress.log({ name: 'Criar Carta', message: `HTTP ${res.status}` })
-      })
-    })
-  })
-})
-
-Given('que tenho uma carta de convocação criada', () => {
-  cy.fixture('api/sigla_payloads').then((payloads) => {
-    cy.sigla_post('/processos-convocacao/', payloads.processoConvocacao).then((processoRes) => {
-      expect([200, 201]).to.include(processoRes.status)
-      const today = new Date()
-      const data = `${String(today.getDate()).padStart(2, '0')}-${String(today.getMonth() + 1).padStart(2, '0')}-${today.getFullYear()}`
-      const cartaBody = {
-        ...payloads.cartaConvocacao,
-        processo_uuid: processoRes.body.uuid,
-        processo_nome: processoRes.body.descricao || 'Processo Teste',
-        data,
-      }
-      cy.sigla_post('/carta-convocacao/', cartaBody).then((res) => {
-        expect([200, 201]).to.include(res.status)
-        cy.wrap(res.body.historico_uuid).as('cartaUuid')
-        Cypress.log({ name: 'Setup Carta', message: `UUID: ${res.body.historico_uuid}` })
-      })
-    })
-  })
-})
-
-When('eu busco a carta de convocação pelo UUID criado', () => {
-  cy.get('@cartaUuid').then((uuid) => {
-    cy.sigla_get(`/carta-convocacao/${uuid}/`).then((res) => {
-      cy.wrap(res).as('response')
-      Cypress.log({ name: 'Buscar Carta', message: `UUID: ${uuid} → HTTP ${res.status}` })
-    })
-  })
-})
-
-Then('a resposta deve conter o campo {string} igual ao UUID da carta criada', (campo) => {
-  cy.get('@cartaUuid').then((uuid) => {
-    cy.get('@response').then((res) => {
-      expect(res.body[campo]).to.eq(uuid)
-      Cypress.log({ name: 'Validação UUID Carta', message: `${campo} = ${uuid}` })
-    })
   })
 })
 

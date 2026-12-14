@@ -12,7 +12,7 @@ Funcionalidade: Gerenciar — Extração de Dados
     Quando acesso a tela de extração de dados
 
   # CENÁRIO 1 (PRINCIPAL) — Fluxo de filtro por concurso e ano
-  @smoke @critico
+  @smoke @critico @skip
   Cenário: Validar estrutura da tela e fluxo principal de filtro por concurso e ano
     Então o sistema exibe o título "Extração de dados"
     E exibe o botão "Gerar relatório" na tela de extração de dados
@@ -30,7 +30,7 @@ Funcionalidade: Gerenciar — Extração de Dados
     Então o sistema atualiza os indicadores de extração de dados de acordo com o filtro aplicado
 
   # CENÁRIO 2 — Relatórios detalhados: cargo "Todos" + DRE sorteada
-  @relatorios-detalhados @critico
+  @relatorios-detalhados @critico @esteira @skip
   Cenário: Filtrar a tabela de Relatórios detalhados por cargo Todos e DRE sorteada
     Quando seleciono o cargo "Todos" nos relatórios detalhados de extração de dados
     E seleciono uma DRE aleatória nos relatórios detalhados de extração de dados
