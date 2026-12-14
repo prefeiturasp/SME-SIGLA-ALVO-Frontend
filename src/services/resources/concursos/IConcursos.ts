@@ -25,6 +25,7 @@ export interface IConcursoLista {
   banca_responsavel: string;
   status: string;
   situacao: ConcursoSituacao;
+  passo?: number;
 }
 
 export type ConcursoStatus = "ATIVO" | "INATIVO";
@@ -60,6 +61,7 @@ export interface IConcursoDetalhe extends IConcursoCamposDetalhados {
   banca_responsavel: string;
   status: ConcursoStatus;
   situacao: ConcursoSituacao;
+  passo?: number;
 }
 
 export interface IConcursoPayload extends IConcursoCamposDetalhados {
@@ -69,6 +71,7 @@ export interface IConcursoPayload extends IConcursoCamposDetalhados {
   banca_responsavel: string;
   status: ConcursoStatus;
   situacao?: ConcursoSituacao;
+  passo?: number;
 }
 
 export interface IConcursoFiltros {

@@ -95,6 +95,7 @@ jest.mock('../hooks/useSelecaoCargo', () => ({
     handleExcluirCargo: mockHandleExcluirCargo,
     salvarCargosNoBackend: mockSalvarCargosNoBackend,
     convocarCandidatosHabilitados: mockConvocarCandidatosHabilitados,
+    hasEdits: false,
     uuid: 'test-uuid-123',
   })),
 }));
@@ -135,7 +136,17 @@ jest.mock('../BuscarCandidatosModal', () => ({
 
 // Mock do StepActions
 jest.mock('../../components/StepActions', () => ({
-  StepActions: ({ current, next, prev, onCancel, canSalvarEAvancar, canVoltar }: any) => (
+  StepActions: ({
+    current,
+    next,
+    prev,
+    onCancel,
+    onSalvar,
+    isEdit,
+    canSalvarEAvancar,
+    canVoltar,
+    canSalvar,
+  }: any) => (
     <div data-testid="step-actions">
       <button data-testid="btn-next" onClick={next} disabled={!canSalvarEAvancar}>
         Avançar
@@ -146,6 +157,15 @@ jest.mock('../../components/StepActions', () => ({
       <button data-testid="btn-cancel" onClick={onCancel}>
         Cancelar
       </button>
+      {isEdit && onSalvar ? (
+        <button
+          data-testid="btn-salvar"
+          onClick={onSalvar}
+          disabled={!canSalvar}
+        >
+          Salvar
+        </button>
+      ) : null}
       <div data-testid="current-step">{current}</div>
     </div>
   ),
@@ -264,12 +284,16 @@ describe('SelecaoCargos', () => {
       const breadcrumb = screen.getByTestId('breadcrumb');
       expect(breadcrumb).toBeInTheDocument();
       expect(breadcrumb).toHaveAttribute('data-count', '4');
-      expect(screen.getByTestId('breadcrumb-item-3')).toHaveTextContent('Nova Convocação');
+      expect(screen.getByTestId('breadcrumb-item-3')).toHaveTextContent('Editar Convocação');
     });
 
-    it('deve renderizar o Steps com step atual 1', () => {
+    it('deve renderizar o StepsCards com step de selecao em andamento', () => {
       renderWithProviders(<SelecaoCargos />);
-      
+
+      expect(screen.getByText('Processo de convocação de candidatos')).toBeInTheDocument();
+      const passoAtual = screen.getByRole('listitem', { current: 'step' });
+      expect(passoAtual).toHaveTextContent('Seleção e configuração dos cargos');
+      expect(passoAtual).toHaveTextContent('Em andamento');
       expect(screen.getByTestId('current-step')).toHaveTextContent('1');
     });
 
@@ -450,6 +474,69 @@ describe('SelecaoCargos', () => {
   });
 
   describe('Navegação dos steps', () => {
+    it('exibe Salvar desabilitado sem alteracoes', () => {
+      const { useSelecaoCargo } = require('../hooks/useSelecaoCargo');
+      useSelecaoCargo.mockReturnValue({
+        processoConvocacaoData: mockProcessoConvocacaoData,
+        processoConvocacaoIsLoading: false,
+        cargoSelecionado: undefined,
+        cargosDisponiveis: mockCargosDisponiveis,
+        concursoIsLoading: false,
+        handleCargoChange: mockHandleCargoChange,
+        modalSelecionarCandidatosVisible: false,
+        handleBuscarCandidatos: mockHandleBuscarCandidatos,
+        handleCloseModalSelecionarCandidatos: mockHandleCloseModalSelecionarCandidatos,
+        handleCandidatosSelecionados: mockHandleCandidatosSelecionados,
+        cargosAdicionados: mockCargosAdicionados,
+        ultimoCargoSelecionado: null,
+        vagasInfo: mockVagasInfo,
+        handleEditarCargo: mockHandleEditarCargo,
+        handleExcluirCargo: mockHandleExcluirCargo,
+        salvarCargosNoBackend: mockSalvarCargosNoBackend,
+        convocarCandidatosHabilitados: mockConvocarCandidatosHabilitados,
+        hasEdits: false,
+        uuid: 'test-uuid-123',
+      });
+
+      renderWithProviders(<SelecaoCargos />);
+      expect(screen.getByTestId('btn-salvar')).toBeDisabled();
+    });
+
+    it('navega para listagem ao clicar em Salvar com alteracoes', async () => {
+      const { useSelecaoCargo } = require('../hooks/useSelecaoCargo');
+      useSelecaoCargo.mockReturnValue({
+        processoConvocacaoData: mockProcessoConvocacaoData,
+        processoConvocacaoIsLoading: false,
+        cargoSelecionado: undefined,
+        cargosDisponiveis: mockCargosDisponiveis,
+        concursoIsLoading: false,
+        handleCargoChange: mockHandleCargoChange,
+        modalSelecionarCandidatosVisible: false,
+        handleBuscarCandidatos: mockHandleBuscarCandidatos,
+        handleCloseModalSelecionarCandidatos: mockHandleCloseModalSelecionarCandidatos,
+        handleCandidatosSelecionados: mockHandleCandidatosSelecionados,
+        cargosAdicionados: mockCargosAdicionados,
+        ultimoCargoSelecionado: null,
+        vagasInfo: mockVagasInfo,
+        handleEditarCargo: mockHandleEditarCargo,
+        handleExcluirCargo: mockHandleExcluirCargo,
+        salvarCargosNoBackend: mockSalvarCargosNoBackend,
+        convocarCandidatosHabilitados: mockConvocarCandidatosHabilitados,
+        hasEdits: true,
+        uuid: 'test-uuid-123',
+      });
+      mockSalvarCargosNoBackend.mockResolvedValue(true);
+      mockNavigate.mockClear();
+
+      renderWithProviders(<SelecaoCargos />);
+      fireEvent.click(screen.getByTestId('btn-salvar'));
+
+      await waitFor(() => {
+        expect(mockSalvarCargosNoBackend).toHaveBeenCalled();
+        expect(mockNavigate).toHaveBeenCalledWith('/processos/convocacao/');
+      });
+    });
+
     it('deve navegar para agenda quando next é chamado com sucesso', async () => {
       mockSalvarCargosNoBackend.mockResolvedValue(true);
       mockConvocarCandidatosHabilitados.mockResolvedValue(true);
@@ -473,6 +560,7 @@ describe('SelecaoCargos', () => {
         handleExcluirCargo: mockHandleExcluirCargo,
         salvarCargosNoBackend: mockSalvarCargosNoBackend,
         convocarCandidatosHabilitados: mockConvocarCandidatosHabilitados,
+        hasEdits: false,
         uuid: 'test-uuid-123',
       });
 

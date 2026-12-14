@@ -2,12 +2,10 @@ import React from "react";
 import {
   Card,
   Alert,
-  Steps,
   Typography,
   Row,
   Col,
   Divider,
-  theme,
   message,
 } from "antd";
 import BaseTela, { type TitleItem } from "../../Base/BaseTela";
@@ -18,8 +16,8 @@ import {
 } from "@ant-design/icons";
 import { StepActions } from "../components/StepActions";
 import { steps } from "../components/StepsNames";
-import { ConvocacaoStepsGlobalStyle } from "@/components/ui";
 import { useConvocacaoSteps } from "../components/useConvocacaoSteps";
+import { CabecalhoPassosConvocacao } from "../components/CabecalhoPassosConvocacao";
 import { useAgenda } from "./hooks/useAgenda";
 import { AppButton, StyledCardWithoutBorder } from '@/components/ui';
 import {
@@ -37,7 +35,6 @@ import { usePatchPassoProcessoConvocacao } from "../hooks/usePatchPassoProcessoC
 const { Text } = Typography;
 
 const AgendaTela: React.FC = () => {
-  const { token } = theme.useToken();
   const navigate = useNavigate();
   const { can } = useGetPermissions();
   const canAddImportacaoArquivoVagas = can("add_importacaoarquivovagas");
@@ -71,6 +68,7 @@ const AgendaTela: React.FC = () => {
     cargoParaExpandir,
     limparExpansao,
     salvarAgendasNoBackend,
+    hasEdits,
     uuid,
     temPeriodosAgenda,
     setValue,
@@ -79,7 +77,7 @@ const AgendaTela: React.FC = () => {
   } = useAgenda();
   const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao();
 
-  const isEdit = false;
+  const isEdit = !!uuid;
   const breadcrumbItems = [
     {
       title: (
@@ -108,7 +106,6 @@ const AgendaTela: React.FC = () => {
   ] as TitleItem[];
 
   const current = 2;
-  const hasEdits = periodosList.some((periodo) => !periodo.uuid);
   const { passoAtual, stepItems, handleStepChange, markStepCompleted } = useConvocacaoSteps({
     uuid,
     currentStepIndex: current,
@@ -129,6 +126,14 @@ const AgendaTela: React.FC = () => {
         markStepCompleted(3);
         navigate(`/processos/convocacao/editar/${uuid}/resumo`);
       }
+  };
+
+  const salvar = async () => {
+    const sucesso = await salvarAgendasNoBackend();
+    if (sucesso) {
+      message.success("Alterações salvas com sucesso.");
+      navigate("/processos/convocacao/");
+    }
   };
 
   const prev = () => {
@@ -170,7 +175,6 @@ const AgendaTela: React.FC = () => {
 
   return (
     <>
-      <ConvocacaoStepsGlobalStyle />
       <AgendaGlobalStyles />
       <BaseTela
         breadcrumbItems={breadcrumbItems}
@@ -186,9 +190,11 @@ const AgendaTela: React.FC = () => {
           </AppButton>
         }
       >
-        <StyledCardWithoutBorder  title={<Text style={{ fontWeight: '400', color: token.colorTextSecondary }}>Processo de convocação de candidatos</Text>} variant="borderless">
-          <Steps className="convocacao-steps" current={current} items={stepItems} onChange={handleStepChange} />
-        </StyledCardWithoutBorder>
+        <CabecalhoPassosConvocacao
+          current={current}
+          items={stepItems}
+          onChange={handleStepChange}
+        />
 
         <StyledCardWithoutBorder
           style={{ marginTop: "1.25rem" }}
@@ -327,7 +333,10 @@ const AgendaTela: React.FC = () => {
             steps={steps}
             next={next}
             prev={prev}
+            onSalvar={salvar}
+            isEdit={isEdit}
             onCancel={() => navigate(`/processos/convocacao`)}
+            canSalvar={canChangeProcessoConvocacao && hasEdits}
             canSalvarEAvancar={canChangeProcessoConvocacao}
             canVoltar={canChangeProcessoConvocacao}
             temPeriodosAgenda={temPeriodosAgenda()}

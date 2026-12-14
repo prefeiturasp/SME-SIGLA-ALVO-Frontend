@@ -9,6 +9,7 @@ import useAgendaSchema, { type IAgendaFields } from "./useAgendaSchema";
 import type { IAgenda, IAgendaCreate } from "../../../../services/resources/agenda/IAgenda";
 import { usePostAgenda } from "./usePostAgenda";
 import { useDeleteAgenda } from "./useDeleteAgenda";
+import { usePatchAgenda } from "./usePatchAgenda";
 import { useGetAgendas } from "./useGetAgendas";
 import { getCargosProcesso } from "../../../../services/resources/convocacao";
 import { App } from "antd";
@@ -55,6 +56,23 @@ export type PeriodoItem = {
   escolhaEm?: string;
   nomeacaoEm?: string;
 };
+
+const toComparablePeriodo = (periodo: PeriodoItem) => ({
+  uuid: periodo.uuid ?? null,
+  id: periodo.id,
+  cargoUuid: periodo.cargoUuid ?? null,
+  cargo: periodo.cargo,
+  classificacao: periodo.classificacao,
+  dataEscolha: periodo.dataEscolha,
+  sessao: periodo.sessao,
+  horario: periodo.horario,
+  horaInicio: periodo.horaInicio ?? null,
+  horaFim: periodo.horaFim ?? null,
+  tipoEscolha: periodo.tipoEscolha ?? null,
+  isRetardatario: !!periodo.isRetardatario,
+  escolhaEm: periodo.escolhaEm ?? null,
+  nomeacaoEm: periodo.nomeacaoEm ?? null,
+});
 
 export const MAX_CANDIDATOS_POR_AGENDA = 30;
 
@@ -226,6 +244,8 @@ export const useAgenda = () => {
   // Estados para controlar os períodos e sessões da agenda
   const [isRetardatario, setIsRetardatario] = useState(false);
   const [periodosList, setPeriodosList] = useState<PeriodoItem[]>([]);
+  const periodosIniciaisRef = useRef<PeriodoItem[]>([]);
+  const [periodosBaselineVersion, setPeriodosBaselineVersion] = useState(0);
   const [contadorSessao, setContadorSessao] = useState(1);
   const [editingKey, setEditingKey] = useState<number | null>(null);
   
@@ -236,6 +256,7 @@ export const useAgenda = () => {
   const [agendasLoading, setAgendasLoading] = useState(false);
   const { notification } = App.useApp();
   const postAgendaMutation = usePostAgenda();
+  const patchAgendaMutation = usePatchAgenda();
   const deleteAgendaMutation = useDeleteAgenda();
 
   const { processoConvocacaoData, processoConvocacaoIsLoading } = useGetProcessosConvocacaoPorUUID(uuid!);
@@ -843,6 +864,27 @@ export const useAgenda = () => {
     setAgendaAberto(null);
   };
 
+  const obterCargoCodigo = (periodo: PeriodoItem) =>
+    cargosAdicionados.find((c) => c.uuid === periodo.cargoUuid)?.cargo_codigo ||
+    cargosAdicionados.find((c) => c.nome === periodo.cargo)?.cargo_codigo;
+
+  const obterPeriodosAlterados = (periodos: PeriodoItem[]) => {
+    const iniciaisPorUuid = new Map(
+      periodosIniciaisRef.current
+        .filter((periodo) => periodo.uuid)
+        .map((periodo) => [periodo.uuid as string, toComparablePeriodo(periodo)]),
+    );
+
+    return periodos.filter((periodo) => {
+      if (!periodo.uuid) return false;
+      const inicial = iniciaisPorUuid.get(periodo.uuid);
+      if (!inicial) return false;
+      return (
+        JSON.stringify(toComparablePeriodo(periodo)) !== JSON.stringify(inicial)
+      );
+    });
+  };
+
   const salvarAgendasNoBackend = async (): Promise<boolean> => {
     if (!uuid || !processoConvocacaoData || periodosList.length === 0) {
       return true;
@@ -859,47 +901,48 @@ export const useAgenda = () => {
             )
           );
 
-      // Considerar apenas períodos ainda não criados (sem UUID) para o POST
       const periodosParaCriar = periodosList.filter((p) => !p.uuid);
-      if (periodosParaCriar.length === 0) {
-        // Nada novo para criar
+      const periodosAlterados = obterPeriodosAlterados(periodosList);
+
+      if (periodosParaCriar.length === 0 && periodosAlterados.length === 0) {
         return true;
       }
 
-      // Mapear agendas sem enviar candidatos fatiados por agenda
-      const todasAgendas: IAgendaCreate[] = periodosParaCriar.map((periodo, index) => {
-        const cargoCodigo =
-          cargosAdicionados.find(c => c.uuid === periodo.cargoUuid)?.cargo_codigo ||
-          cargosAdicionados.find(c => c.nome === periodo.cargo)?.cargo_codigo;
-        return mapPeriodoItemToAgendaCreate(
-          periodo,
-          index,
-          undefined,
-          cargoCodigo
+      for (const periodo of periodosAlterados) {
+        if (!periodo.uuid) continue;
+        await patchAgendaMutation.mutateAsync({
+          uuid: periodo.uuid,
+          payload: mapPeriodoItemToAgendaCreate(
+            periodo,
+            undefined,
+            undefined,
+            obterCargoCodigo(periodo),
+          ),
+        });
+      }
+
+      let periodosAposSalvar = periodosList;
+
+      if (periodosParaCriar.length > 0) {
+        const todasAgendas: IAgendaCreate[] = periodosParaCriar.map((periodo, index) =>
+          mapPeriodoItemToAgendaCreate(
+            periodo,
+            index,
+            undefined,
+            obterCargoCodigo(periodo),
+          ),
         );
-      });
 
-      // Identificar cargo raiz (assumindo criação por um único cargo por vez)
-      const firstPeriodo = periodosParaCriar[0];
-      const cargoUuidRoot = firstPeriodo?.cargoUuid || '';
-      const cargoNomeRoot = firstPeriodo?.cargo || '';
-      const cargoCodigoRoot =
-        cargosAdicionados.find(c => c.uuid === cargoUuidRoot)?.cargo_codigo ||
-        cargosAdicionados.find(c => c.nome === cargoNomeRoot)?.cargo_codigo ||
-        '';
-
-      // Payload no novo formato: processo (na raiz) + candidatos_uuids (todos) + agendas (lista com cargo e modalidade)
-      const payload = {
-        processo_uuid: uuid,
-        processo_nome: processoConvocacaoData.concurso_nome || 'Processo de Convocação',
-        candidatos_uuids: todosCandidatos,
-        agendas: todasAgendas,
-      };
-      const resultados: IAgenda[] = await postAgendaMutation.mutateAsync(payload);
-      setPeriodosList(prev => {
-        return prev.map((periodo, index) => {
+        const payload = {
+          processo_uuid: uuid,
+          processo_nome: processoConvocacaoData.concurso_nome || 'Processo de Convocação',
+          candidatos_uuids: todosCandidatos,
+          agendas: todasAgendas,
+        };
+        const resultados: IAgenda[] = await postAgendaMutation.mutateAsync(payload);
+        periodosAposSalvar = periodosList.map((periodo, index) => {
           if (periodo.uuid) {
-            const resultado = resultados.find(r => r.uuid === periodo.uuid);
+            const resultado = resultados.find((r) => r.uuid === periodo.uuid);
             if (resultado) {
               return {
                 ...periodo,
@@ -917,7 +960,13 @@ export const useAgenda = () => {
           }
           return periodo;
         });
-      });
+        setPeriodosList(periodosAposSalvar);
+      }
+
+      periodosIniciaisRef.current = periodosAposSalvar.map((periodo) => ({
+        ...periodo,
+      }));
+      setPeriodosBaselineVersion((versao) => versao + 1);
 
       return true;
     } catch (error: any) {
@@ -933,6 +982,24 @@ export const useAgenda = () => {
       setAgendasLoading(false);
     }
   };
+
+  const hasEdits = useMemo(() => {
+    const iniciais = periodosIniciaisRef.current;
+    if (periodosList.some((periodo) => !periodo.uuid)) return true;
+    if (iniciais.length !== periodosList.length) return true;
+
+    const chave = (periodo: ReturnType<typeof toComparablePeriodo>) =>
+      String(periodo.uuid ?? periodo.id);
+
+    const atuais = periodosList
+      .map(toComparablePeriodo)
+      .sort((a, b) => chave(a).localeCompare(chave(b)));
+    const base = iniciais
+      .map(toComparablePeriodo)
+      .sort((a, b) => chave(a).localeCompare(chave(b)));
+
+    return JSON.stringify(atuais) !== JSON.stringify(base);
+  }, [periodosList, periodosBaselineVersion]);
 
   // Função para atualizar período na tabela
   const handleUpdatePeriodo = (id: number, updates: Partial<PeriodoItem>) => {
@@ -1419,30 +1486,34 @@ export const useAgenda = () => {
       const periodos = agendasData.results.map(mapAgendaToPeriodoItem);
 
       Promise.resolve().then(() => {
-        setPeriodosList(prev => {
-          const currentUuids = new Set(prev.filter(p => p.uuid).map(p => p.uuid));
-          const newUuids = new Set(periodos.filter(p => p.uuid).map(p => p.uuid));
+        setPeriodosList((prev) => {
+          const currentUuids = new Set(prev.filter((p) => p.uuid).map((p) => p.uuid));
+          const newUuids = new Set(periodos.filter((p) => p.uuid).map((p) => p.uuid));
 
           if (
             currentUuids.size === newUuids.size &&
             currentUuids.size > 0 &&
-            [...currentUuids].every(uuid => newUuids.has(uuid))
+            [...currentUuids].every((uuid) => newUuids.has(uuid))
           ) {
             return prev;
           }
 
+          periodosIniciaisRef.current = periodos.map((periodo) => ({ ...periodo }));
           return periodos;
         });
+        setPeriodosBaselineVersion((versao) => versao + 1);
       });
     } else if (agendasData?.results && agendasData.results.length === 0) {
       Promise.resolve().then(() => {
-        setPeriodosList(prev => {
-          const hasExistingWithUuid = prev.some(p => p.uuid);
+        setPeriodosList((prev) => {
+          const hasExistingWithUuid = prev.some((p) => p.uuid);
           if (hasExistingWithUuid) {
+            periodosIniciaisRef.current = [];
             return [];
           }
           return prev;
         });
+        setPeriodosBaselineVersion((versao) => versao + 1);
       });
     }
   }
@@ -1544,6 +1615,7 @@ export const useAgenda = () => {
     limparExpansao,
     agendasLoading,
     salvarAgendasNoBackend,
+    hasEdits,
     uuid,
     temPeriodosAgenda,
     candidatosFaltantesCount,

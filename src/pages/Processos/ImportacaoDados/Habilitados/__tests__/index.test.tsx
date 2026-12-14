@@ -627,15 +627,15 @@ describe('LayoutPadrao Component', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByText('Ordem')).toBeInTheDocument();
-    expect(screen.getByText('Campo')).toBeInTheDocument();
-    expect(screen.getByText('Tipo de dado')).toBeInTheDocument();
-    expect(screen.getByText('Tamanho')).toBeInTheDocument();
-    expect(screen.getByText('Regras de validação')).toBeInTheDocument();
-    
+    expect(screen.getAllByText('Ordem')).toHaveLength(1);
+    expect(screen.getAllByText('Campo')).toHaveLength(1);
+    expect(screen.getAllByText('Tipo de dado')).toHaveLength(1);
+    expect(screen.getAllByText('Tamanho')).toHaveLength(1);
+    expect(screen.getAllByText('Regras de validação')).toHaveLength(1);
+
     // Verifica alguns dados da tabela
-    expect(screen.getByText('Código de inscrição')).toBeInTheDocument();
-    expect(screen.getByText('Nome')).toBeInTheDocument();
+    expect(screen.getAllByText('Código de inscrição')).toHaveLength(1);
+    expect(screen.getAllByText('Nome')).toHaveLength(1);
     // Verifica se há pelo menos um campo obrigatório
     expect(screen.getAllByText('Campo obrigatório')).toHaveLength(8);
   });

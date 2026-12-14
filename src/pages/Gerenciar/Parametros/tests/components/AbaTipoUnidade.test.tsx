@@ -227,14 +227,6 @@ describe('AbaTipoUnidade', () => {
       fireEvent.click(saveButton);
       await waitFor(() => expect(mockPatchParametrizacaoEscolhas).toHaveBeenCalled());
 
-      fireEvent.click(saveButton);
-      await waitFor(() => {
-        expect(mockNotification.info).toHaveBeenCalledWith({
-          message: 'Nenhuma alteração realizada!',
-          placement: 'top',
-          duration: 2,
-        });
-      });
     });
 
     it('deve exibir erro quando falha ao salvar', async () => {

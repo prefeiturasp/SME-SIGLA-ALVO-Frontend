@@ -4,7 +4,7 @@ export const steps = [
       content: "First-content",
     },
     {
-      title: "Seleção e configuração dos cargos",
+      title: "Configuração dos cargos",
       content: "Second-content",
     },
     {

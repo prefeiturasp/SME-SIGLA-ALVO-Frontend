@@ -6,16 +6,24 @@ export const ROTA_LISTAGEM_CONCURSOS = BASE;
 
 export interface IEstadoNavegacaoConcurso {
   houveAlteracao?: boolean;
+  tipoFeedback?: "criado" | "atualizado";
 }
 
 export const seHouveAlteracao = (state: unknown): boolean => {
   return Boolean((state as IEstadoNavegacaoConcurso | null)?.houveAlteracao);
 };
 
+export const obterTipoFeedback = (
+  state: unknown
+): "criado" | "atualizado" | undefined => {
+  return (state as IEstadoNavegacaoConcurso | null)?.tipoFeedback;
+};
+
 export const opcoesNavegacaoConcurso = (
-  houveAlteracao: boolean
+  houveAlteracao: boolean,
+  extras?: Omit<IEstadoNavegacaoConcurso, "houveAlteracao">
 ): { state: IEstadoNavegacaoConcurso } => ({
-  state: { houveAlteracao },
+  state: { houveAlteracao, ...extras },
 });
 
 export const useModoConcurso = () => {
