@@ -117,8 +117,8 @@ const convocacaoSelectors = {
 // =====================================================
 
 const obterCredenciaisVisualizacao = () => ({
-  rf: Cypress.env('SIGLA_LOGIN_RF_VISUALIZACAO') || '007005',
-  senha: Cypress.env('SIGLA_LOGIN_SENHA') || 'Alvo123@'
+  rf: Cypress.env('SIGLA_LOGIN_RF_VISUALIZACAO'),
+  senha: Cypress.env('SIGLA_LOGIN_SENHA_VISUALIZACAO')
 })
 
 // /alvo/login não existe mais (ALVO 1.0.33.01): login só pelo portal /sigla/login

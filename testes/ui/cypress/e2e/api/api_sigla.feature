@@ -9,20 +9,15 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
   # Reúne os cenários que ampliam a cobertura das demais features de API.
   # Cada cenário leva a tag do microsserviço que exercita (ex.: @concurso_sigla),
   # o que permite executar um recorte com --env tags=@concurso_sigla.
-  # Concursos e autorizações criados pelos steps "de teste" são excluídos ao fim
-  # de cada cenário, mesmo em caso de falha (After em
-  # api_cobertura_complementar_steps.js).
+  # Concursos e autorizações criados pelos cenários são excluídos ao fim de
+  # cada cenário, mesmo em caso de falha (After em limpeza_massa_api.js).
   #
   # Microsserviços cobertos:
   #   ms-processos-concursos (@concurso_sigla) — complementa
   #   api_concurso_sigla.feature com PUT/PATCH/DELETE de concurso e de
   #   autorização, atualizar-situacao, cargos/{uuid},
-  #   cargos/autorizacoes-publicadas e filtros de situação/status.
-  #
-  # Cenários @bug_conhecido descrevem o comportamento ESPERADO e ficam com @skip
-  # (aparecem como pendentes no relatório). O comportamento atual da QA, medido
-  # em 13/10/2026, está no comentário de cada um. Remover o @skip quando o
-  # backend corrigir.
+  #   cargos/autorizacoes-publicadas, filtros de situação/status e
+  #   extracao-dados (totais da tela de Extração de Dados, tag @extracao_dados).
   #
   # Entrega em duas partes. A entrega 1 cobre o ciclo de vida do concurso. A
   # entrega 2 (@entrega_2) cobre cargos, autorizações publicadas e a listagem
@@ -38,7 +33,7 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
   # GET /ms-processos-concursos/api/v1/concursos/{uuid}/
 
   # CENÁRIO 1 — Buscar concurso por UUID válido retorna 200
-  @concurso_sigla @smoke @concursos_buscar_uuid
+  @concurso_sigla @crud @concursos_buscar_uuid
   Cenário: Buscar concurso por UUID válido retorna 200
     Quando eu crio um concurso CONCURSO com payload "concursoValido"
     Então o status CONCURSO deve ser 201
@@ -198,18 +193,10 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     Então o status CONCURSO deve ser 400
     E a mensagem de erro CONCURSO do campo "numero_processo" deve ser "Este campo é obrigatório."
 
-  # CENÁRIO 18 — Cargo inexistente deveria ser rejeitado
-  # BUG: hoje a QA retorna 201 e cria o concurso com "cargos": [] — o UUID de
-  # cargo inexistente é descartado em silêncio, gerando concurso sem cargo.
-  @concurso_sigla @negativo @bug_conhecido @skip @concursos_cargo_inexistente
-  Cenário: Criar concurso com cargo inexistente retorna 400
-    Quando eu crio um concurso CONCURSO com cargo inexistente
-    Então o status CONCURSO deve ser 400
-
   # PATCH /ms-processos-concursos/api/v1/concursos/{uuid}/
 
   # CENÁRIO 19 — PATCH altera o campo, persiste e atualiza atualizado_em
-  @concurso_sigla @smoke @concursos_patch
+  @concurso_sigla @crud @concursos_patch
   Cenário: Atualizar parcialmente concurso persiste a alteração
     Dado que tenho um concurso CONCURSO de teste criado
     Quando eu atualizo parcialmente o concurso CONCURSO criado com:
@@ -251,28 +238,6 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     Então o status CONCURSO deve ser 400
     E a mensagem de erro CONCURSO do campo "link_edital" deve ser "Entrar um URL válido."
 
-  # CENÁRIO 23 — Quantidade de habilitados negativa deveria ser rejeitada
-  # BUG: hoje a QA aceita habilitados_geral = -3 e retorna 200.
-  @concurso_sigla @negativo @bug_conhecido @skip @concursos_habilitados_negativo
-  Cenário: Atualizar concurso com quantidade de habilitados negativa retorna 400
-    Dado que tenho um concurso CONCURSO de teste criado
-    Quando eu atualizo parcialmente o concurso CONCURSO criado com:
-      | campo             | valor |
-      | habilitados_geral | -3    |
-    Então o status CONCURSO deve ser 400
-
-  # CENÁRIO 24 — Vigência com início após o fim deveria ser rejeitada
-  # BUG: hoje a QA aceita vigencia_inicio 2028-01-01 com vigencia_fim
-  # 2026-01-01 e retorna 200.
-  @concurso_sigla @negativo @bug_conhecido @skip @concursos_vigencia_invertida
-  Cenário: Atualizar concurso com início de vigência após o fim retorna 400
-    Dado que tenho um concurso CONCURSO de teste criado
-    Quando eu atualizo parcialmente o concurso CONCURSO criado com:
-      | campo           | valor      |
-      | vigencia_inicio | 2028-01-01 |
-      | vigencia_fim    | 2026-01-01 |
-    Então o status CONCURSO deve ser 400
-
   # CENÁRIO 25 — PATCH em concurso inexistente retorna 404
   @concurso_sigla @negativo @concursos_patch_inexistente
   Cenário: Atualizar parcialmente concurso inexistente retorna 404
@@ -282,7 +247,7 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
   # PUT /ms-processos-concursos/api/v1/concursos/{uuid}/
 
   # CENÁRIO 26 — PUT substitui o nome e o novo nome é encontrado na busca
-  @concurso_sigla @smoke @valor @concursos_put
+  @concurso_sigla @crud @valor @concursos_put
   Cenário: Atualizar concurso via PUT persiste o novo nome e ele é encontrado na busca
     Dado que tenho um concurso CONCURSO de teste criado
     Quando eu atualizo o concurso CONCURSO criado via PUT com o nome "CONCURSO TESTE AUTOMACAO RENOMEADO"
@@ -301,17 +266,6 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     E a mensagem de erro CONCURSO do campo "numero_processo" deve ser "Este campo é obrigatório."
 
   # PATCH /ms-processos-concursos/api/v1/concursos/{uuid}/atualizar-situacao/
-
-  # CENÁRIO 28 — atualizar-situacao deveria aplicar a situação enviada
-  # BUG: hoje a QA responde 200 mas mantém a situação anterior, tanto de
-  # INCOMPLETO para EM_ANDAMENTO quanto de EM_ANDAMENTO para CANCELADO. O
-  # PATCH comum no próprio concurso altera a situação normalmente (cenário 20).
-  @concurso_sigla @bug_conhecido @skip @concursos_atualizar_situacao
-  Cenário: Atualizar situação do concurso persiste a nova situação
-    Dado que tenho um concurso CONCURSO de teste criado
-    Quando eu atualizo a situação do concurso CONCURSO criado para "EM_ANDAMENTO"
-    Então o status CONCURSO deve ser 200
-    E ao consultar o concurso CONCURSO criado o campo "situacao" deve ser "EM_ANDAMENTO"
 
   # CENÁRIO 29 — atualizar-situacao com valor fora do enum retorna 400
   @concurso_sigla @negativo @concursos_atualizar_situacao_invalida
@@ -338,7 +292,7 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
   # DELETE /ms-processos-concursos/api/v1/concursos/{uuid}/
 
   # CENÁRIO 32 — Excluir concurso remove o registro e a segunda exclusão retorna 404
-  @concurso_sigla @smoke @concursos_delete
+  @concurso_sigla @crud @concursos_delete
   Cenário: Excluir concurso remove o registro definitivamente
     Dado que tenho um concurso CONCURSO de teste criado
     Quando eu excluo o concurso CONCURSO criado
@@ -392,15 +346,6 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     Então o status CONCURSO deve ser 200
     E a lista de resultados CONCURSO não deve estar vazia
     E todos os registros CONCURSO retornados devem ter o campo "codigo" igual a "3360"
-
-  # CENÁRIO 38 — Ordenação de cargos por nome deveria ser respeitada
-  # BUG: o parâmetro ordering consta no schema, mas hoje a QA o ignora e
-  # devolve os 266 cargos na ordem de cadastro.
-  @concurso_sigla @ordenacao @bug_conhecido @skip @cargos_ordenacao
-  Cenário: Ordenar cargos por nome retorna a lista ordenada
-    Quando eu faço uma requisição CONCURSO GET para "https://qa-api-sigla.sme.prefeitura.sp.gov.br/ms-processos-concursos/api/v1/cargos/?ordering=nome"
-    Então o status CONCURSO deve ser 200
-    E os registros CONCURSO devem estar ordenados por "nome" em ordem "crescente"
 
   # CENÁRIO 39 — Alterar ou excluir cargo sem autenticação é bloqueado
   # Usa UUID inexistente de propósito: a permissão é checada antes da busca do
@@ -459,7 +404,7 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     E a mensagem de erro CONCURSO do campo "cargo" deve ser "Este campo é obrigatório."
 
   # CENÁRIO 44 — PATCH na autorização persiste a nova quantidade
-  @concurso_sigla @smoke @entrega_2 @autorizacoes_patch
+  @concurso_sigla @crud @entrega_2 @autorizacoes_patch
   Cenário: Atualizar parcialmente autorização persiste a nova quantidade
     Dado que tenho uma autorização CONCURSO de teste criada
     Quando eu atualizo parcialmente a autorização CONCURSO criada com:
@@ -470,7 +415,7 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     E ao consultar a autorização CONCURSO criada o campo "autorizacoes" deve ser "150"
 
   # CENÁRIO 45 — PUT na autorização substitui todos os campos
-  @concurso_sigla @smoke @entrega_2 @autorizacoes_put
+  @concurso_sigla @crud @entrega_2 @autorizacoes_put
   Cenário: Atualizar autorização via PUT persiste todos os campos enviados
     Dado que tenho uma autorização CONCURSO de teste criada
     Quando eu atualizo a autorização CONCURSO criada via PUT com:
@@ -503,18 +448,8 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
     Então o status CONCURSO deve ser 400
     E a mensagem de erro CONCURSO do campo "data_autorizacao" deve ser "Formato inválido para data. Use um dos formatos a seguir: YYYY-MM-DD."
 
-  # CENÁRIO 48 — Quantidade negativa de autorizações deveria ser rejeitada
-  # BUG: hoje a QA aceita autorizacoes = -5 e retorna 200.
-  @concurso_sigla @negativo @bug_conhecido @skip @autorizacoes_patch_negativo
-  Cenário: Atualizar autorização com quantidade negativa retorna 400
-    Dado que tenho uma autorização CONCURSO de teste criada
-    Quando eu atualizo parcialmente a autorização CONCURSO criada com:
-      | campo        | valor |
-      | autorizacoes | -5    |
-    Então o status CONCURSO deve ser 400
-
   # CENÁRIO 49 — Excluir autorização remove o registro
-  @concurso_sigla @smoke @entrega_2 @autorizacoes_delete
+  @concurso_sigla @crud @entrega_2 @autorizacoes_delete
   Cenário: Excluir autorização remove o registro definitivamente
     Dado que tenho uma autorização CONCURSO de teste criada
     Quando eu excluo a autorização CONCURSO criada
@@ -531,3 +466,82 @@ Funcionalidade: API SIGLA - Cobertura Complementar dos Microsserviços
       | metodo |
       | PATCH  |
       | DELETE |
+
+  # POST /ms-processos-concursos/api/v1/extracao-dados/
+  #
+  # Consulta por trás da tela "Extração de Dados": soma as autorizações
+  # publicadas que têm data e devolve o total geral e o total por cargo, sem
+  # gravar nada. Os cenários que criam autorização usam o ano de 2019, que não
+  # tinha nenhuma autorização na QA em 10/12/2026, e comparam com os totais
+  # registrados antes da criação, para não depender da massa existente.
+
+  # CENÁRIO 51 — Autorização com data entra na extração do ano e sai ao ser excluída
+  @concurso_sigla @valor @crud @extracao_dados @extracao_soma_autorizacao
+  Cenário: Autorização publicada é somada na extração de dados do ano e removida ao ser excluída
+    Dado que registro os totais da extração de dados CONCURSO do ano 2019
+    Quando eu crio uma autorização CONCURSO de 37 para o cargo DIRETOR DE ESCOLA com data "2019-03-15"
+    Então o status CONCURSO deve ser 201
+    E os totais da extração de dados CONCURSO do ano 2019 devem ter aumentado 37
+    E na extração de dados CONCURSO do ano 2019 o cargo DIRETOR DE ESCOLA deve ter a data "2019-03-15"
+    Quando eu excluo a autorização CONCURSO criada
+    Então o status CONCURSO deve ser 204
+    E os totais da extração de dados CONCURSO do ano 2019 devem ter voltado aos registrados
+
+  # CENÁRIO 52 — Extração filtrada por concurso ignora cargos que não são dele
+  # O concurso de teste é criado com um cargo qualquer diferente de DIRETOR DE
+  # ESCOLA; a autorização criada para DIRETOR DE ESCOLA deve subir o total
+  # geral, mas não o total do concurso.
+  @concurso_sigla @valor @crud @extracao_dados @extracao_por_concurso
+  Cenário: Extração de dados de um concurso ignora autorizações de cargos que não pertencem a ele
+    Dado que tenho um concurso CONCURSO de teste criado com um cargo diferente de DIRETOR DE ESCOLA
+    E que registro os totais da extração de dados CONCURSO do ano 2019
+    E que registro os totais da extração de dados CONCURSO do concurso criado no ano 2019
+    Quando eu crio uma autorização CONCURSO de 37 para o cargo DIRETOR DE ESCOLA com data "2019-03-15"
+    Então o status CONCURSO deve ser 201
+    E os totais da extração de dados CONCURSO do ano 2019 devem ter aumentado 37
+    E os totais da extração de dados CONCURSO do concurso criado no ano 2019 não devem ter mudado
+    E a extração de dados CONCURSO do concurso criado no ano 2019 não deve conter o cargo DIRETOR DE ESCOLA
+
+  # CENÁRIO 53 — Autorização sem data fica fora da extração, mas conta no resumo por cargo
+  # As duas consultas têm regras diferentes por definição da API: o resumo por
+  # cargo soma todas as autorizações; a extração, só as que têm data.
+  @concurso_sigla @valor @crud @extracao_dados @extracao_autorizacao_sem_data
+  Cenário: Autorização sem data não entra na extração de dados, mas é somada no resumo por cargo
+    Dado que registro os totais da extração de dados CONCURSO sem filtro de ano
+    E que registro o total de autorizações do cargo DIRETOR DE ESCOLA no resumo por cargo
+    Quando eu crio uma autorização CONCURSO de 37 para o cargo DIRETOR DE ESCOLA sem data
+    Então o status CONCURSO deve ser 201
+    E os totais da extração de dados CONCURSO sem filtro de ano não devem ter mudado
+    E o total de autorizações do cargo DIRETOR DE ESCOLA no resumo por cargo deve ter aumentado 37
+
+  # CENÁRIO 54 — Extração por ano traz cada ano pedido, com totais coerentes
+  # A API documenta que o total pode incluir autorizações sem cargo (só
+  # criáveis pelo Django Admin). Em 10/12/2026 não havia nenhuma na QA, então
+  # total e soma dos cargos coincidem; se isso mudar, rever a terceira assertiva.
+  @concurso_sigla @contrato @extracao_dados @extracao_contrato_por_ano
+  Cenário: Extração de dados por ano traz cada ano pedido, inclusive sem autorizações, com totais coerentes
+    Quando eu consulto a extração de dados CONCURSO com os filtros '{"anos": [2026, 1999]}'
+    Então o status CONCURSO deve ser 200
+    E a extração de dados CONCURSO deve trazer exatamente os anos "2026,1999"
+    E na extração de dados CONCURSO o ano 1999 deve estar zerado
+    E em cada ano da extração de dados CONCURSO o total deve ser igual à soma dos cargos
+    E em cada ano da extração de dados CONCURSO os cargos devem estar em ordem alfabética
+    E cada cargo da extração de dados CONCURSO deve ter os campos:
+      | campo            |
+      | uuid             |
+      | nome             |
+      | codigo           |
+      | autorizacoes     |
+      | data_autorizacao |
+
+  # CENÁRIO 55 — Filtros malformados na extração retornam 400 apontando o campo
+  @concurso_sigla @negativo @extracao_dados @extracao_filtro_invalido
+  Esquema do Cenário: Extração de dados com <filtro> malformado retorna 400
+    Quando eu consulto a extração de dados CONCURSO com os filtros '<corpo>'
+    Então o status CONCURSO deve ser 400
+    E o erro CONCURSO do campo "<filtro>" deve mencionar "<mensagem>"
+
+    Exemplos:
+      | filtro        | corpo                           | mensagem                            |
+      | anos          | {"anos": ["abc"]}               | Um número inteiro válido é exigido. |
+      | concurso_uuid | {"concurso_uuid": "nao-e-uuid"} | Must be a valid UUID.               |

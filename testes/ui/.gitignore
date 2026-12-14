@@ -68,9 +68,12 @@ CHECKLIST_JENKINS.md
 JENKINS_SETUP.md
 ESTIMATIVA_HORAS_TESTES.md
 
-# Pipelines CI/CD - gerenciados separadamente do repositorio de testes
-Jenkinsfile
-Jenkinsfile_qa
+# Allure - historico local
+.allure/
+allure-results-*.zip
+
+# Cypress Cloud - contem endereco interno; no Jenkins vem da credencial
+currents.config.js
 
 # Cobertura de codigo
 coverage/

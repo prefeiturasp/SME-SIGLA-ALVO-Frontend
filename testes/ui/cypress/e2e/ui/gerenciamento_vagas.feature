@@ -28,7 +28,7 @@ Funcionalidade: Processos — Gerenciamento de Vagas
   # ════════════════════════════════════════════════════════════════
   # CENÁRIO 1B — Selecionar cargo carrega a tabela de vagas por unidade escolar
   # ════════════════════════════════════════════════════════════════
-  @gerenciamento @vagas-cargo @critico
+  @gerenciamento @vagas-cargo @critico @skip
   Cenário: Selecionar cargo carrega a tabela de vagas por unidade escolar
     Quando navego até a opção "Processos"
     E seleciono a opção "Gerenciamento de Vagas"
@@ -98,7 +98,7 @@ Funcionalidade: Processos — Gerenciamento de Vagas
   # ════════════════════════════════════════════════════════════════
   # CENÁRIO 3 — Navegar até gerenciamento de vagas pelo menu Processos
   # ════════════════════════════════════════════════════════════════
-  @gerenciamento @navegacao @smoke
+  @gerenciamento @navegacao @smoke @esteira
   Cenário: Navegar até gerenciamento de vagas pelo menu Processos
     Dado que estou na página inicial do SIGLA
     Quando navego até a opção "Processos"

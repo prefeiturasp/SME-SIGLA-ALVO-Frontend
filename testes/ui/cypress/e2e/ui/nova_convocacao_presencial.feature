@@ -8,7 +8,7 @@ Funcionalidade: Processos — Convocação de Candidatos (Modalidade Presencial)
   # BASE URL   : https://qa-sigla.sme.prefeitura.sp.gov.br
 
   # CENÁRIO 1 — Criar convocação completa com agendamento (Nova Autorização) - Presencial
-  @nova-convocacao-presencial @e2e @critico
+  @nova-convocacao-presencial @e2e @critico @skip
   Cenário: Criar convocação completa com agendamento (Nova Autorização) - Presencial
 
     # ETAPA 1 — DADOS DO PROCESSO

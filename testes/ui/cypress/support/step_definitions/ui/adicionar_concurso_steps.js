@@ -241,8 +241,12 @@ When('seleciono a vigência do concurso de {string} a {string}', (inicio, fim) =
 // STEPS — CONFIRMAÇÃO
 // =====================================================
 
+// Desde o PR #277 (07/12/2026) o cadastro termina na listagem com a
+// notificação "Sucesso!" e a descrição "O concurso foi criado." (ou "As
+// alterações foram salvas." na edição). O texto antigo "salvas com sucesso"
+// continua aceito para não quebrar se o front voltar a usá-lo.
 Then('o sistema exibe uma mensagem de sucesso no cadastro de concurso', () => {
-  cy.contains(/salvas? com sucesso/i, { timeout: 15000 }).should('be.visible')
+  cy.contains(/O concurso foi criado|altera[çc][õo]es foram salvas|salvas? com sucesso/i, { timeout: 15000 }).should('be.visible')
 })
 
 // numero_processo tem constraint de unicidade no backend (ver comentário do

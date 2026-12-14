@@ -10,8 +10,6 @@
     "cy:run:ui": "cypress run --spec 'cypress/e2e/ui/**/*.feature'",
     "cy:run:chrome": "cypress run --browser chrome",
     "cy:run:firefox": "cypress run --browser firefox",
-    "cy:cloud": "cypress-cloud run --parallel --browser chrome --record",
-    "cy:cloud:api": "cypress-cloud run --parallel --browser chrome --record --spec 'cypress/e2e/api/**/*.feature'",
     "report": "python scripts/gerar_relatorio.py",
     "report:spec": "python scripts/gerar_relatorio.py --spec",
     "dashboard": "python scripts/gerar_dashboard.py",
@@ -23,14 +21,16 @@
   "cypress-cucumber-preprocessor": {
     "stepDefinitions": [
       "cypress/support/step_definitions/**/*.js"
-    ]
+    ],
+    "filterSpecs": true,
+    "omitFiltered": true
   },
   "devDependencies": {
-    "@badeball/cypress-cucumber-preprocessor": "^20.1.2",
+    "@badeball/cypress-cucumber-preprocessor": "^24.0.1",
     "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
     "@shelex/cypress-allure-plugin": "^2.41.2",
     "crypto-js": "^4.1.1",
-    "cypress": "13.17.0",
+    "cypress": "14.5.2",
     "cypress-cloud": "^2.0.0-beta.1",
     "cypress-mochawesome-reporter": "^4.0.2",
     "cypress-plugin-api": "2.11.2",

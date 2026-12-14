@@ -8,58 +8,9 @@ Funcionalidade: API Processos Convocação SIGLA
   Contexto:
     Dado que a API de Processos Convocação está acessível
 
-  # GET /carta-convocacao/
-  # CENÁRIO 1 — Listar cartas de convocação retorna 200
-  # SKIP: endpoint /carta-convocacao/ não existe mais no schema da API
-  # (confirmado em /ms-processos-convocacao/api/schema/?format=json em 24/07/2026).
-  # Reativar se o endpoint voltar a existir.
-  @smoke @skip
-  Cenário: Listar cartas de convocação retorna 200
-    Quando eu faço uma requisição SIGLA GET para "/carta-convocacao/"
-    Então o status SIGLA deve ser 200
-    E a resposta SIGLA deve ser uma lista
-
-  # CENÁRIO 2 — Acessar cartas com método não permitido retorna 405
-  # SKIP: endpoint /carta-convocacao/ não existe mais no schema da API
-  @negativo @skip
-  Cenário: Acessar cartas com método não permitido retorna 405
-    Quando eu faço uma requisição SIGLA de método "PUT" para "/carta-convocacao/" sem body
-    Então o status SIGLA deve ser 405
-
-  # POST /carta-convocacao/
-  # CENÁRIO 3 — Criar carta de convocação com dados válidos retorna sucesso
-  # SKIP: endpoint /carta-convocacao/ não existe mais no schema da API
-  @smoke @skip
-  Cenário: Criar carta de convocação com dados válidos retorna sucesso
-    Quando eu crio uma carta de convocação com dados válidos
-    Então o status SIGLA deve ser 200 ou 201
-
-  # CENÁRIO 4 — Criar carta com body vazio retorna erro de validação
-  # SKIP: endpoint /carta-convocacao/ não existe mais no schema da API
-  @negativo @skip
-  Cenário: Criar carta com body vazio retorna erro de validação
-    Quando eu faço um POST SIGLA para "/carta-convocacao/" com body vazio
-    Então o status SIGLA deve ser 400
-
-  # GET /carta-convocacao/{uuid}/
-  # CENÁRIO 5 — Buscar carta de convocação por UUID retorna 200
-  # SKIP: endpoint /carta-convocacao/ não existe mais no schema da API
-  @smoke @skip
-  Cenário: Buscar carta de convocação por UUID retorna 200
-    Dado que tenho uma carta de convocação criada
-    Quando eu busco a carta de convocação pelo UUID criado
-    Então o status SIGLA deve ser 200
-
-  # CENÁRIO 6 — Buscar carta com UUID inexistente retorna 404
-  # SKIP: endpoint /carta-convocacao/ não existe mais no schema da API
-  @negativo @skip
-  Cenário: Buscar carta com UUID inexistente retorna 404
-    Quando eu faço uma requisição SIGLA GET para "/carta-convocacao/00000000-0000-0000-0000-000000000000/"
-    Então o status SIGLA deve ser 404
-
   # POST /processos-convocacao/
   # CENÁRIO 7 — Criar processo de convocação com dados válidos retorna sucesso
-  @smoke
+  @crud
   Cenário: Criar processo de convocação com dados válidos retorna sucesso
     Quando eu crio um processo de convocação com dados válidos
     Então o status SIGLA deve ser 200 ou 201
@@ -79,7 +30,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # GET /processos-convocacao/{uuid}/
   # CENÁRIO 10 — Buscar processo de convocação por UUID retorna 200
-  @smoke
+  @crud
   Cenário: Buscar processo de convocação por UUID retorna 200
     Dado que tenho um processo de convocação existente
     Quando eu busco o processo de convocação pelo UUID criado
@@ -101,7 +52,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # PUT /processos-convocacao/{uuid}/
   # CENÁRIO 13 — Atualização completa de processo retorna 200
-  @smoke
+  @crud
   Cenário: Atualização completa de processo retorna 200
     Dado que tenho um processo de convocação existente
     Quando eu faço um PUT no processo de convocação criado com dados válidos
@@ -115,7 +66,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # PATCH /processos-convocacao/{uuid}/
   # CENÁRIO 15 — Atualização parcial de processo retorna 200
-  @smoke
+  @crud
   Cenário: Atualização parcial de processo retorna 200
     Dado que tenho um processo de convocação existente
     Quando eu faço um PATCH no processo de convocação criado com dados parciais
@@ -129,7 +80,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # DELETE /processos-convocacao/{uuid}/
   # CENÁRIO 17 — Deletar processo de convocação existente retorna sucesso
-  @smoke
+  @crud
   Cenário: Deletar processo de convocação existente retorna sucesso
     Dado que tenho um processo de convocação existente
     Quando eu deleto o processo de convocação criado
@@ -151,7 +102,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # POST /processos-convocacao/{uuid}/finalizar/
   # CENÁRIO 20 — Finalizar processo não retorna erro de servidor
-  @smoke
+  @crud
   Cenário: Finalizar processo não retorna erro de servidor
     Dado que tenho um processo de convocação existente
     Quando eu finalizo o processo de convocação criado
@@ -167,7 +118,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # PATCH /processos-convocacao/{uuid}/passo/
   # CENÁRIO 22 — Avançar passo de processo não retorna erro de servidor
-  @smoke
+  @crud
   Cenário: Avançar passo de processo não retorna erro de servidor
     Dado que tenho um processo de convocação existente
     Quando eu avanço o passo do processo de convocação criado
@@ -189,7 +140,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # GET /processos-convocacao/{processo_pk}/cargos/
   # CENÁRIO 25 — Listar cargos do processo retorna 200
-  @smoke
+  @crud
   Cenário: Listar cargos do processo retorna 200
     Dado que tenho um processo de convocação existente
     Quando eu listo os cargos do processo de convocação criado
@@ -211,7 +162,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # POST /processos-convocacao/{processo_pk}/cargos/
   # CENÁRIO 28 — Adicionar cargo ao processo retorna sucesso
-  @smoke
+  @crud
   Cenário: Adicionar cargo ao processo retorna sucesso
     Dado que tenho um processo de convocação existente
     Quando eu adiciono um cargo ao processo de convocação criado
@@ -227,7 +178,7 @@ Funcionalidade: API Processos Convocação SIGLA
 
   # DELETE /processos-convocacao/{processo_pk}/cargos/{cargo_uuid}/
   # CENÁRIO 30 — Deletar cargo do processo retorna sucesso
-  @smoke
+  @crud
   Cenário: Deletar cargo do processo retorna sucesso
     Dado que tenho um cargo adicionado ao processo de convocação
     Quando eu deleto o cargo criado do processo

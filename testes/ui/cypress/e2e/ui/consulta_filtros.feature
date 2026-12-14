@@ -261,9 +261,9 @@ Funcionalidade: Rastreabilidade de Fluxo de Processos - Jornadas E2E
 
     Então valido que o botão de ação da escolha de candidatos está desabilitado
 
-  # CENÁRIO 8 — Admin (007001) acessa Gerenciamento de Vagas e carrega dados de processo
+  # CENÁRIO 8 — Admin acessa Gerenciamento de Vagas e carrega dados de processo
   @admin-acesso @gerenciamento-vagas @critico
-  Cenário: Admin (007001) acessa Gerenciamento de Vagas e carrega dados de processo
+  Cenário: Admin acessa Gerenciamento de Vagas e carrega dados de processo
     Dado que estou logado no SIGLA com perfil administrador
     Quando navego até a opção "Processos"
     E seleciono a opção "Convocação de Candidatos"
@@ -279,9 +279,9 @@ Funcionalidade: Rastreabilidade de Fluxo de Processos - Jornadas E2E
     Quando seleciono uma opção aleatória no campo Processo do gerenciamento de vagas
     Então o sistema carrega os dados do processo selecionado no gerenciamento de vagas
 
-  # CENÁRIO 9 — Admin (007001) acessa Nova Convocação, valida estrutura do formulário e cancela
+  # CENÁRIO 9 — Admin acessa Nova Convocação, valida estrutura do formulário e cancela
   @admin-acesso @nova-convocacao @estrutura
-  Cenário: Admin (007001) acessa Nova Convocação, valida estrutura do formulário e cancela
+  Cenário: Admin acessa Nova Convocação, valida estrutura do formulário e cancela
     Dado que estou logado no SIGLA com perfil administrador
     Quando navego até a opção "Processos"
     E seleciono a opção "Convocação de Candidatos"
@@ -292,10 +292,10 @@ Funcionalidade: Rastreabilidade de Fluxo de Processos - Jornadas E2E
     Então o sistema exibe o formulário de nova convocação
 
     E o formulário exibe as etapas do processo:
-      | Dados do processo                  |
-      | Seleção e configuração dos cargos  |
-      | Agendar                            |
-      | Resumo                             |
+      | Dados do processo       |
+      | Configuração dos cargos |
+      | Agendar                 |
+      | Resumo                  |
 
     E o formulário exibe os campos da etapa 1:
       | Concurso            |

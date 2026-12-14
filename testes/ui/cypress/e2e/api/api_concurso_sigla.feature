@@ -51,7 +51,7 @@ Funcionalidade: API Concurso SIGLA
   # POST /ms-processos-concursos/api/v1/autorizacoes-publicadas/
 
   # CENÁRIO 5 — Criar autorização publicada com dados válidos retorna 201
-  @smoke @autorizacoes_criar
+  @crud @autorizacoes_criar
   Cenário: Criar autorização publicada com dados válidos retorna 201
     Quando eu crio uma autorização CONCURSO com payload "autorizacaoPublicadaValida"
     Então o status CONCURSO deve ser 201
@@ -80,7 +80,7 @@ Funcionalidade: API Concurso SIGLA
   # GET /ms-processos-concursos/api/v1/autorizacoes-publicadas/{uuid}/
 
   # CENÁRIO 8 — Buscar autorização por UUID válido retorna 200
-  @smoke @autorizacoes_buscar_uuid
+  @crud @autorizacoes_buscar_uuid
   Cenário: Buscar autorização por UUID válido retorna 200
     Dado que tenho uma autorização CONCURSO publicada existente
     Quando eu busco a autorização CONCURSO pelo UUID criado
@@ -175,7 +175,7 @@ Funcionalidade: API Concurso SIGLA
   # POST /ms-processos-concursos/api/v1/concursos/
 
   # CENÁRIO 20 — Criar concurso com dados válidos retorna 201
-  @smoke @concursos_criar
+  @crud @concursos_criar
   Cenário: Criar concurso com dados válidos retorna 201
     Quando eu crio um concurso CONCURSO com payload "concursoValido"
     Então o status CONCURSO deve ser 201

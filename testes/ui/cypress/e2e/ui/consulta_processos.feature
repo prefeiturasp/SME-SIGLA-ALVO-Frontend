@@ -1,7 +1,7 @@
 #language: pt
 @ui @sigla @processos @permissoes
 Funcionalidade: Consulta de Processos - Perfil Somente Leitura
-  Como usuário com perfil de visualização (RF: 007005)
+  Como usuário com perfil de visualização
   Quero acessar as telas de processos do sistema
   Para validar que possuo apenas permissões de consulta
 
@@ -241,7 +241,7 @@ Funcionalidade: Consulta de Processos - Perfil Somente Leitura
     Então o sistema retorna para a tela de importação de dados
 
   # CENÁRIO 10 — Validar bloqueios de permissão em ações de gerenciamento
-  @permissoes-bloqueio @critico
+  @permissoes-bloqueio @critico @esteira
   Cenário: Validar bloqueios de permissão em ações de gerenciamento
     Quando navego até a opção "Processos"
     E seleciono a opção "Convocação de Candidatos"

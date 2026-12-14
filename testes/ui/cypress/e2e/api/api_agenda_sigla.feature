@@ -16,7 +16,7 @@ Funcionalidade: API Agenda SIGLA
     E a resposta SIGLA deve ser uma lista
 
   # CENÁRIO 2 — Criar agenda com dados válidos retorna 201
-  @smoke @criar_agenda @pending
+  @crud @criar_agenda @pending
   Cenário: Criar agenda com dados válidos retorna 201
     Quando eu crio uma agenda com dados válidos
     Então o status SIGLA deve ser 201 ou 400
@@ -30,7 +30,7 @@ Funcionalidade: API Agenda SIGLA
     E a resposta deve conter o campo "uuid" igual ao UUID da agenda criada
 
   # CENÁRIO 4 — Atualizar agenda com dados válidos retorna 200
-  @smoke @put_agenda
+  @crud @put_agenda
   Cenário: Atualizar agenda com dados válidos retorna 200
     Dado que tenho uma agenda criada
     Quando eu atualizo a agenda pelo UUID criado com dados válidos
@@ -38,14 +38,14 @@ Funcionalidade: API Agenda SIGLA
     E a resposta deve conter o campo "uuid" igual ao UUID da agenda criada
 
   # CENÁRIO 5 — Atualizar parcialmente agenda com dados válidos retorna 200
-  @smoke @patch_agenda
+  @crud @patch_agenda
   Cenário: Atualizar parcialmente agenda com dados válidos retorna 200
     Dado que tenho uma agenda criada
     Quando eu atualizo parcialmente a agenda pelo UUID criado com dados válidos
     Então o status SIGLA deve ser 200
 
   # CENÁRIO 6 — Deletar agenda por UUID retorna 204
-  @smoke @delete_agenda
+  @crud @delete_agenda
   Cenário: Deletar agenda por UUID retorna 204
     Dado que tenho uma agenda criada
     Quando eu deleto a agenda pelo UUID criado

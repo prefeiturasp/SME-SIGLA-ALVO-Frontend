@@ -49,8 +49,8 @@ export const realizarLoginPortalAlvo = (rf, senha) => {
 }
 
 export const obterCredenciaisAdmin = () => ({
-  rf: Cypress.env('SIGLA_LOGIN_RF') || '007001',
-  senha: Cypress.env('SIGLA_LOGIN_SENHA') || 'Alvo123@'
+  rf: Cypress.env('SIGLA_LOGIN_RF'),
+  senha: Cypress.env('SIGLA_LOGIN_SENHA')
 })
 
 // A partir da versão 1.0.33.01 do ALVO a rota /alvo/login deixou de existir:

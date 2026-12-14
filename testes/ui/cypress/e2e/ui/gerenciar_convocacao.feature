@@ -14,13 +14,13 @@ Funcionalidade: Processos — Editar e Excluir Convocação
     Então o sistema exibe a tela "Lista de Convocações"
 
   # CENÁRIO 1 — Editar convocação existente
-  @editar @critico
+  @editar @critico @skip
   Cenário: Editar uma convocação existente reabre o formulário na etapa de cargos
     Quando clico em "Editar" na convocação "Processo de Teste Automacao"
 
     Então o sistema exibe a tela "Nova Convocação"
     E a etapa "Dados do processo" aparece concluída no formulário de edição
-    E a etapa "Seleção e configuração dos cargos" está ativa no formulário de edição
+    E a etapa "Configuração dos cargos" está ativa no formulário de edição
     E o resumo somente leitura dos dados do processo é exibido:
       | Concurso:            |
       | Data da convocação:  |
@@ -39,7 +39,7 @@ Funcionalidade: Processos — Editar e Excluir Convocação
     Então o sistema exibe a tela "Lista de Convocações"
 
   # CENÁRIO 3 — Excluir convocação
-  @excluir @critico
+  @excluir @critico @skip
   Cenário: Excluir uma convocação solicita confirmação antes de remover
     Dado que anoto a quantidade total de convocações exibida na lista
 

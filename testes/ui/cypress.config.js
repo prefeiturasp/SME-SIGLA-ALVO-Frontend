@@ -2,39 +2,84 @@ const { defineConfig } = require('cypress')
 const createBundler = require('@bahmutov/cypress-esbuild-preprocessor')
 const preprocessor = require('@badeball/cypress-cucumber-preprocessor')
 const createEsbuildPlugin = require('@badeball/cypress-cucumber-preprocessor/esbuild')
+const allureWriter = require('@shelex/cypress-allure-plugin/writer')
+const { cloudPlugin } = require('cypress-cloud/plugin')
 const dotenv = require('dotenv')
 const path = require('path')
 
 dotenv.config({ path: path.resolve(__dirname, '.env') })
 
+// Cypress guarda UM único handler por evento de ciclo de vida: um segundo
+// on('after:spec', ...) substitui o anterior em silêncio. Mochawesome,
+// Cucumber e cypress-cloud registram os mesmos eventos, então todos recebem
+// este "on" composto, que acumula os handlers e os executa em sequência
+// (na ordem de registro) dentro de um único handler por evento.
+const EVENTOS_COMPOSTOS = ['before:run', 'after:run', 'before:spec', 'after:spec', 'after:screenshot']
+
+function criarOnComposto(on) {
+  const handlers = {}
+  return (evento, handler) => {
+    if (!EVENTOS_COMPOSTOS.includes(evento)) return on(evento, handler)
+    if (!handlers[evento]) {
+      handlers[evento] = []
+      on(evento, async (...args) => {
+        let retorno
+        for (const h of handlers[evento]) {
+          const r = await h(...args)
+          if (r === undefined) continue
+          retorno = r
+          // after:screenshot: o retorno pode alterar path/size/dimensions,
+          // e o próximo handler deve receber os detalhes já atualizados.
+          if (evento === 'after:screenshot') args[0] = { ...args[0], ...r }
+        }
+        return retorno
+      })
+    }
+    handlers[evento].push(handler)
+  }
+}
+
 module.exports = defineConfig({
-  reporter: 'cypress-mochawesome-reporter',
-  reporterOptions: {
-    reportDir: 'cypress/reports/mochawesome',
-    reportFilename: '[status]_[datetime]-relatorio',
-    reportPageTitle: 'Relatório de Testes — SME SIGLA ALVO',
-    charts: true,
-    embeddedScreenshots: true,
-    inlineAssets: true,
-    overwrite: false,
-  },
+  // cypress-mochawesome-reporter roda só localmente: no Jenkins (CI=true) o
+  // pipeline usa mocha-allure-reporter (Jenkinsfile_qa); gerar mochawesome
+  // também seria relatório duplicado.
+  ...(process.env.CI
+    ? {}
+    : {
+        reporter: 'cypress-mochawesome-reporter',
+        reporterOptions: {
+          reportDir: 'cypress/reports/mochawesome',
+          reportFilename: '[status]_[datetime]-relatorio',
+          reportPageTitle: 'Relatório de Testes — SME SIGLA ALVO',
+          charts: true,
+          embeddedScreenshots: true,
+          inlineAssets: true,
+          overwrite: false,
+          // O reporter apaga .jsons/ ao final do merge (padrão true), antes do
+          // hook after:run chamar scripts/gerar_dashboard.py, que lê justamente
+          // esses JSONs brutos. Mantidos até o início da próxima execução.
+          removeJsonsFolderAfterMerge: false,
+        },
+      }),
 
   e2e: {
     // Base URL configurável: usa API para testes de API, UI para testes de UI
     baseUrl: process.env.CYPRESS_BASE_URL || 'https://qa-sigla.sme.prefeitura.sp.gov.br',
 
+    // No CI a seleção é feita pelas tags (env.tags) + filterSpecs.
     specPattern: 'cypress/e2e/**/*.feature',
+    // Features incompletas ficam em em-andamento/ (fora do git) e não rodam.
+    excludeSpecPattern: ['cypress/e2e/em-andamento/**'],
 
     supportFile: 'cypress/support/e2e.js',
 
     screenshotsFolder: 'cypress/screenshots',
     videosFolder: 'cypress/videos',
 
-    // Gravação ativa localmente para permitir revisar a execução;
-    // desativada no Jenkins (CI=true) para não gerar/arquivar vídeo na esteira.
+    // Evidências (vídeo/screenshot) só localmente; no Jenkins (CI) apenas executa.
     video: !process.env.CI,
     videoCompression: false,
-    screenshotOnRunFailure: true,
+    screenshotOnRunFailure: !process.env.CI,
 
     // Por padrão o Cypress apaga TODA a pasta de vídeos/screenshots no início
     // de cada "cypress run", mesmo quando a execução é filtrada por --spec.
@@ -65,6 +110,16 @@ module.exports = defineConfig({
       // Detectar contexto de execução (CI=true na esteira Jenkins)
       CI: process.env.CI || false,
 
+      // Jenkins (CI) roda só a suíte enxuta: smoke de API + cenários de UI
+      // marcados com @esteira (somente leitura, sem gerar massa de dados —
+      // a execução é diária em QA). Localmente roda tudo.
+      // CYPRESS_TAGS sobrescreve nos dois casos.
+      tags:
+        process.env.CYPRESS_TAGS ||
+        (process.env.CI
+          ? '((@api and @smoke) or @esteira) and not @skip'
+          : 'not @skip'),
+
       // cypress-plugin-api — mascara Authorization/credenciais no painel de requests
       hideCredentials: true,
 
@@ -91,16 +146,31 @@ module.exports = defineConfig({
       // UI SIGLA — Frontend Base URL
       SIGLA_UI_BASE_URL: process.env.SIGLA_UI_BASE_URL || 'https://qa-sigla.sme.prefeitura.sp.gov.br/alvo',
 
-      // CREDENCIAIS DE LOGIN — SIGLA UI (Perfil Administrador)
-      SIGLA_LOGIN_RF: process.env.SIGLA_LOGIN_RF || '007001',
-      SIGLA_LOGIN_SENHA: process.env.SIGLA_LOGIN_SENHA || 'Alvo123@',
+      // CREDENCIAIS DE LOGIN — vêm só do .env (no Jenkins, da credencial
+      // cypress_env_sigla). Sem valor padrão no código: o repositório é público.
+      // Perfil Administrador
+      SIGLA_LOGIN_RF: process.env.SIGLA_LOGIN_RF || '',
+      SIGLA_LOGIN_SENHA: process.env.SIGLA_LOGIN_SENHA || '',
 
-      // CREDENCIAIS DE LOGIN — SIGLA UI (Perfil Visualização - Somente Leitura)
-      SIGLA_LOGIN_RF_VISUALIZACAO: process.env.SIGLA_LOGIN_RF_VISUALIZACAO || '007005',
-      SIGLA_LOGIN_SENHA_VISUALIZACAO: process.env.SIGLA_LOGIN_SENHA_VISUALIZACAO || 'Alvo123@',
+      // Perfil Visualização (Somente Leitura)
+      SIGLA_LOGIN_RF_VISUALIZACAO: process.env.SIGLA_LOGIN_RF_VISUALIZACAO || '',
+      SIGLA_LOGIN_SENHA_VISUALIZACAO: process.env.SIGLA_LOGIN_SENHA_VISUALIZACAO || '',
+
+      // Nova senha digitada no modal de alterar senha (nunca submetida)
+      SIGLA_NOVA_SENHA_TESTE: process.env.SIGLA_NOVA_SENHA_TESTE || '',
     },
 
-    async setupNodeEvents(on, config) {
+    async setupNodeEvents(onOriginal, config) {
+      const on = criarOnComposto(onOriginal)
+
+      // =========================
+      // ALLURE
+      // =========================
+      // Writer sempre registrado: no Jenkins o reporter é o mocha-allure-reporter
+      // (Jenkinsfile_qa) e o writer anexa os dados do plugin. Usa só after:spec
+      // e tasks, então não disputa o after:run do mochawesome abaixo.
+      allureWriter(on, config)
+
       // =========================
       // MOCHAWESOME REPORTER + DASHBOARD LOCAL PÓS-EXECUÇÃO
       // =========================
@@ -116,33 +186,34 @@ module.exports = defineConfig({
       // só roda localmente: nunca em CI (Jenkins seta CI=true), e uma falha
       // nele é só um aviso — nunca derruba a execução dos testes nem altera
       // o exit code.
-      const { beforeRunHook, afterRunHook } = require('cypress-mochawesome-reporter/lib')
+      if (!process.env.CI) {
+        const { beforeRunHook, afterRunHook } = require('cypress-mochawesome-reporter/lib')
 
-      on('before:run', async (details) => {
-        await beforeRunHook(details)
-      })
+        on('before:run', async (details) => {
+          await beforeRunHook(details)
+        })
 
-      on('after:run', async (results) => {
-        await afterRunHook(results)
-        if (process.env.CI) return
-        try {
-          const { spawnSync } = require('child_process')
-          const path = require('path')
-          const script = path.join('scripts', 'gerar_dashboard.py')
-          // Gerador é em Python (stdlib apenas) — tenta 'python3' e depois
-          // 'python' (nome disponível no Windows); se nenhum interpretador
-          // existir na máquina, apenas avisa e segue sem derrubar a suíte.
-          let r = spawnSync('python3', [script], { stdio: 'inherit' })
-          if (r.error) r = spawnSync('python', [script], { stdio: 'inherit' })
-          if (r.error) {
-            console.warn('Aviso: Python não encontrado (tentado python3 e python) — dashboard local não gerado.')
-          } else if (r.status !== 0) {
-            console.warn('Aviso: geração do dashboard local retornou código ' + r.status)
+        on('after:run', async (results) => {
+          await afterRunHook(results)
+          try {
+            const { spawnSync } = require('child_process')
+            const path = require('path')
+            const script = path.join('scripts', 'gerar_dashboard.py')
+            // Gerador é em Python (stdlib apenas) — tenta 'python3' e depois
+            // 'python' (nome disponível no Windows); se nenhum interpretador
+            // existir na máquina, apenas avisa e segue sem derrubar a suíte.
+            let r = spawnSync('python3', [script], { stdio: 'inherit' })
+            if (r.error) r = spawnSync('python', [script], { stdio: 'inherit' })
+            if (r.error) {
+              console.warn('Aviso: Python não encontrado (tentado python3 e python) — dashboard local não gerado.')
+            } else if (r.status !== 0) {
+              console.warn('Aviso: geração do dashboard local retornou código ' + r.status)
+            }
+          } catch (e) {
+            console.warn('Aviso: falha ao gerar dashboard local (ignorado):', e.message)
           }
-        } catch (e) {
-          console.warn('Aviso: falha ao gerar dashboard local (ignorado):', e.message)
-        }
-      })
+        })
+      }
 
       // =========================
       // CUCUMBER
@@ -192,7 +263,19 @@ module.exports = defineConfig({
         }
       })
 
-      return config
+      // =====================
+      // Cypress Cloud
+      // =====================
+      // Envia a execução ao Sorry-Cypress (cypress-dashboard.sme). Só é
+      // ativado quando a suíte roda via "npx cypress-cloud run --record": o
+      // CLI injeta currents_marker no env. Em "npx cypress run" (local e
+      // esteira atual) o plugin não é carregado e nada muda. Deve ser o
+      // ÚLTIMO passo: ele grava a config final para o CLI do cypress-cloud.
+      const enhancedConfig = config.env.currents_marker
+        ? await cloudPlugin(on, config)
+        : config
+
+      return enhancedConfig
     },
   },
 })

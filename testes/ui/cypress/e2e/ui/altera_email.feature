@@ -27,7 +27,7 @@ Funcionalidade: Meus Dados — Alteração de E-mail
     E permaneço na tela de meus dados
 
   # CENÁRIO 2 — Validar textos institucionais da página inicial
-  @pagina-inicial @smoke
+  @pagina-inicial @smoke @esteira
   Cenário: Validar textos institucionais da página inicial
     Dado que estou na página inicial do SIGLA
     Então o sistema exibe o título "ALOCAÇÃO DE VAGAS ONLINE"
@@ -39,7 +39,7 @@ Funcionalidade: Meus Dados — Alteração de E-mail
       | Acompanhamento em tempo real.  |
 
   # CENÁRIO 3 — Validar campos exibidos na tela Meus Dados
-  @meus-dados @critico
+  @meus-dados @critico @esteira
   Cenário: Validar campos exibidos na tela Meus Dados
     Quando acesso o menu de perfil do usuário
     Então o sistema exibe a tela "Meus Dados"

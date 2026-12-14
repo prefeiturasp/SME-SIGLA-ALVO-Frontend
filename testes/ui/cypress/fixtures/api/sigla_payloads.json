@@ -12,9 +12,6 @@
   "processoConvocacaoPatch": {
     "descricao": "Processo Parcialmente Atualizado"
   },
-  "cartaConvocacao": {
-    "conteudo": "Carta de convocacao gerada por automacao de testes"
-  },
   "cargo": {
     "cargos": [
       {
