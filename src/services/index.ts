@@ -1,5 +1,6 @@
 export * as API from "./resources";
 export {
+  appAxiosBff,
   appAxiosProcessoConvocacao,
   appAxiosConcursos,
   appAxiosCandidatos,

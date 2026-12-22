@@ -1,13 +1,13 @@
 import type { AxiosRequestConfig } from "axios";
-import { appAxiosProcessoConvocacao } from "../../axios";
+import { appAxiosBff, appAxiosProcessoConvocacao } from "../../axios";
 import type { ISample, IProcessoConvocacao, IProcessoConvocacaoDetalhe, IPostProcessoConvocacaoPayload, IProcessoConvocacaoResumo, ICargoProcesso, IEnvioEmailResponse, IHistoricoEnvioEmail, IHistoricoEnvioEmailDetalhe, IPostEnvioEmailPayload, IHistoricoCandidatosItem, IPostHistoricoCandidatosPayload } from "./IConvocacao";
 import type { IBackendWithSubOptions, IListRequest, PaginatedResponse } from "../../../types/IListRequest";
 import queryParamsSerializer from "../../../utils/queryParamsSerializer";
 
 export const URL = {
-  getProcessosConvocacao: () => `/api/v1/processos-convocacao/`,
+  getProcessosConvocacao: () => `/api/v1/alvo/processos-convocacao/processos-convocacao/`,
   getProcessoConvocacaoPorUUID: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
-  getConcursosOptions: () => `/api/v1/processos-convocacao/filtros/`,
+  getConcursosOptions: () => `/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/`,
   postProcessoConvocacao: () => `/api/v1/processos-convocacao/`,
   patchProcessoConvocacao: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
   patchAtualizarPassoProcesso: (processoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/passo/`,
@@ -41,7 +41,7 @@ export const getProcessosConvocacao = (
   const { pagination, filters, ...rest } = listRequest;
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .get<PaginatedResponse<IProcessoConvocacao>>(URL.getProcessosConvocacao(), {
       params: { ...pagination, ...filters, ...rest },
       paramsSerializer: queryParamsSerializer,
@@ -284,7 +284,7 @@ export const getConcursosOptions = (
 ) => {
    const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .get<IBackendWithSubOptions>(URL.getConcursosOptions(), {
        signal,
       ...axiosRequestConfig,

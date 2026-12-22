@@ -40,6 +40,11 @@ const addAuthInterceptor = (axiosInstance: AxiosInstance) => {
   );
 };
 
+export const appAxiosBff = axios.create({
+  baseURL: getBaseUrl("VITE_BFF_API_URL"),
+});
+addAuthInterceptor(appAxiosBff);
+
 export const appAxiosProcessoConvocacao = axios.create({
   baseURL: getBaseUrl("VITE_PROCESSOS_CONVOCACAO_API_URL"),
 });
