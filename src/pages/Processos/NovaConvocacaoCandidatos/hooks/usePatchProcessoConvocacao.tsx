@@ -1,14 +1,16 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { API } from "../../../../services";
 import type { IPostProcessoConvocacaoPayload } from "../../../../services/resources/convocacao/IConvocacao";
 import { App } from "antd";
 
 export const usePatchProcessoConvocacao = () => {
   const { notification } = App.useApp();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({uuid,payload}: {uuid:string,payload: Partial<IPostProcessoConvocacaoPayload>}) =>
-      API.Convocacao.patchProcessoConvocacao(uuid, payload).response,
-    onSuccess: () => {
+      API.Convocacao.patchProcessoConvocacaoBff(uuid, payload).response,
+    onSuccess: (_resposta, { uuid }) => {
+      queryClient.invalidateQueries({ queryKey: ["getProcessoConvocacaoPorUUID", uuid] });
       notification.success({
         message: "Convocação Atualizada",
         description: "A convocação foi atualizada com sucesso!",

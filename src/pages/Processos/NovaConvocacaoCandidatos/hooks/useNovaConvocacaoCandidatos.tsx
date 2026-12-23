@@ -55,8 +55,8 @@ export const useNovaConvocacaoCandidatos = () => {
     data_corte_vagas: editData?.data_corte_vagas || "",
   };
 
-  const { processoConvocacaoData, processoConvocacaoIsLoading } = useGetProcessosConvocacaoPorUUID(uuid!);
-  const { concursosData, concursosOptionsIsLoading } = useConcursos();
+  const { processoConvocacaoData, processoConvocacaoIsLoading } = useGetProcessosConvocacaoPorUUID(uuid!, undefined, { viaBff: true });
+  const { concursosData, concursosOptionsIsLoading } = useConcursos({ viaBff: true });
 
   const formValues = useMemo<FormFields>(() => ({
     concurso: processoConvocacaoData?.concurso_uuid ?? defaultValues.concurso,

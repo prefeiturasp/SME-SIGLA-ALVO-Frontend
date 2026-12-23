@@ -2,11 +2,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { API } from "../services";
 
-export const useConcursos = () => {
+export const useConcursos = ({ viaBff = false }: { viaBff?: boolean } = {}) => {
   const { data: concursosData, isLoading: concursosOptionsIsLoading } = useQuery({
-    queryKey: ["getConcursos"],
+    queryKey: viaBff ? ["getConcursos", "bff"] : ["getConcursos"],
     queryFn: ({ signal }) =>
-      API.Concursos.getConcursos({ signal }).response,
+      (viaBff ? API.Concursos.getConcursosBff : API.Concursos.getConcursos)({ signal }).response,
     staleTime: 0,
     retry: 0,
   });
