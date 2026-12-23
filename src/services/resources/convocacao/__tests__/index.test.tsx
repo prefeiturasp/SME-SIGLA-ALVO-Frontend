@@ -5,12 +5,15 @@ jest.mock('../../../axios', () => ({
     patch: jest.fn(),
     put: jest.fn(),
     delete: jest.fn(),
+  },
+  appAxiosBff: {
+    get: jest.fn(),
   }
 }));
 
 jest.mock('../../../../utils/queryParamsSerializer', () => jest.fn());
 
-import { appAxiosProcessoConvocacao } from '../../../axios';
+import { appAxiosProcessoConvocacao, appAxiosBff } from '../../../axios';
 import {
   getProcessosConvocacao,
   getProcessoConvocacaoPorUUID,
@@ -45,6 +48,7 @@ import queryParamsSerializer from '../../../../utils/queryParamsSerializer';
 
 describe('Convocacao Service', () => {
   const mockAxios = appAxiosProcessoConvocacao as jest.Mocked<typeof appAxiosProcessoConvocacao>;
+  const mockBff = appAxiosBff as jest.Mocked<typeof appAxiosBff>;
   const mockQueryParamsSerializer = queryParamsSerializer as jest.MockedFunction<typeof queryParamsSerializer>;
 
   beforeEach(() => {
@@ -54,12 +58,14 @@ describe('Convocacao Service', () => {
 
   describe('URL', () => {
     it('exibe URLs corretas para todas as rotas', () => {
-      expect(URL.getProcessosConvocacao()).toBe('/api/v1/processos-convocacao/');
+      expect(URL.getProcessosConvocacao()).toBe(
+        '/api/v1/alvo/processos-convocacao/processos-convocacao/'
+      );
       expect(URL.getProcessoConvocacaoPorUUID('uuid-123')).toBe(
         '/api/v1/processos-convocacao/uuid-123/'
       );
       expect(URL.getConcursosOptions()).toBe(
-        '/api/v1/processos-convocacao/filtros/'
+        '/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/'
       );
       expect(URL.postProcessoConvocacao()).toBe(
         '/api/v1/processos-convocacao/'
@@ -109,20 +115,38 @@ describe('Convocacao Service', () => {
     };
 
     it('sucesso e paramsSerializer', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data });
+      mockBff.get.mockResolvedValueOnce({ data });
       const { response } = getProcessosConvocacao(listReq);
       await expect(response).resolves.toEqual(data);
-      expect(mockAxios.get).toHaveBeenCalledWith(
-        '/api/v1/processos-convocacao/',
+      expect(mockBff.get).toHaveBeenCalledWith(
+        '/api/v1/alvo/processos-convocacao/processos-convocacao/',
         expect.objectContaining({ params: expect.any(Object), paramsSerializer: queryParamsSerializer, signal: expect.any(AbortSignal) }),
       );
     });
 
+    it('envia paginação e filtros como query params ao BFF', async () => {
+      mockBff.get.mockResolvedValueOnce({ data });
+      const { response } = getProcessosConvocacao(listReq);
+      await response;
+      expect(mockBff.get.mock.calls[0][1]?.params).toEqual({
+        page: 1,
+        page_size: 10,
+        concurso_uuid: 'uuid',
+      });
+    });
+
+    it('não chama o MS de processos de convocação diretamente', async () => {
+      mockBff.get.mockResolvedValueOnce({ data });
+      const { response } = getProcessosConvocacao(listReq);
+      await response;
+      expect(mockAxios.get).not.toHaveBeenCalled();
+    });
+
     it('merge de config adicional', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data });
+      mockBff.get.mockResolvedValueOnce({ data });
       const { response } = getProcessosConvocacao(listReq, { timeout: 5000 });
       await response;
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({ timeout: 5000, signal: expect.any(AbortSignal) }),
       );
@@ -130,7 +154,7 @@ describe('Convocacao Service', () => {
 
     it('erro é propagado', async () => {
       const err = new Error('Network');
-      mockAxios.get.mockRejectedValueOnce(err);
+      mockBff.get.mockRejectedValueOnce(err);
       const { response } = getProcessosConvocacao(listReq);
       await expect(response).rejects.toThrow('Network');
     });
@@ -178,10 +202,11 @@ describe('Convocacao Service', () => {
     const list: IBackendWithSubOptions[] = [options];
 
     it('getConcursosOptions', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: options });
+      mockBff.get.mockResolvedValueOnce({ data: options });
       const { response } = getConcursosOptions();
       await expect(response).resolves.toEqual(options);
-      expect(mockAxios.get).toHaveBeenCalledWith('/api/v1/processos-convocacao/filtros/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+      expect(mockBff.get).toHaveBeenCalledWith('/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+      expect(mockAxios.get).not.toHaveBeenCalled();
     });
 
     it('getCargosData', async () => {
@@ -615,6 +640,7 @@ describe('Convocacao Service', () => {
 
   describe('Abort exposure', () => {
     beforeEach(() => {
+      mockBff.get.mockResolvedValue({ data: [] });
       mockAxios.get.mockResolvedValue({ data: [] });
       mockAxios.post.mockResolvedValue({ data: {} });
       mockAxios.put.mockResolvedValue({ data: {} });
