@@ -5,9 +5,9 @@ import type { IBackendWithSubOptions, IListRequest, PaginatedResponse } from "..
 import queryParamsSerializer from "../../../utils/queryParamsSerializer";
 
 export const URL = {
-  getProcessosConvocacao: () => `/api/v1/alvo/processos-convocacao/processos-convocacao/`,
+  getProcessosConvocacao: () => `/api/v1/alvo/processos-convocacao/`,
   getProcessoConvocacaoPorUUID: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
-  getConcursosOptions: () => `/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/`,
+  getConcursosOptions: () => `/api/v1/alvo/processos-convocacao/filtros/`,
   postProcessoConvocacao: () => `/api/v1/processos-convocacao/`,
   patchProcessoConvocacao: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
   patchAtualizarPassoProcesso: (processoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/passo/`,

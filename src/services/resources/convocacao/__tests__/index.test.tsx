@@ -59,13 +59,13 @@ describe('Convocacao Service', () => {
   describe('URL', () => {
     it('exibe URLs corretas para todas as rotas', () => {
       expect(URL.getProcessosConvocacao()).toBe(
-        '/api/v1/alvo/processos-convocacao/processos-convocacao/'
+        '/api/v1/alvo/processos-convocacao/'
       );
       expect(URL.getProcessoConvocacaoPorUUID('uuid-123')).toBe(
         '/api/v1/processos-convocacao/uuid-123/'
       );
       expect(URL.getConcursosOptions()).toBe(
-        '/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/'
+        '/api/v1/alvo/processos-convocacao/filtros/'
       );
       expect(URL.postProcessoConvocacao()).toBe(
         '/api/v1/processos-convocacao/'
@@ -119,7 +119,7 @@ describe('Convocacao Service', () => {
       const { response } = getProcessosConvocacao(listReq);
       await expect(response).resolves.toEqual(data);
       expect(mockBff.get).toHaveBeenCalledWith(
-        '/api/v1/alvo/processos-convocacao/processos-convocacao/',
+        '/api/v1/alvo/processos-convocacao/',
         expect.objectContaining({ params: expect.any(Object), paramsSerializer: queryParamsSerializer, signal: expect.any(AbortSignal) }),
       );
     });
@@ -205,7 +205,7 @@ describe('Convocacao Service', () => {
       mockBff.get.mockResolvedValueOnce({ data: options });
       const { response } = getConcursosOptions();
       await expect(response).resolves.toEqual(options);
-      expect(mockBff.get).toHaveBeenCalledWith('/api/v1/alvo/processos-convocacao/processos-convocacao/filtros/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
+      expect(mockBff.get).toHaveBeenCalledWith('/api/v1/alvo/processos-convocacao/filtros/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
       expect(mockAxios.get).not.toHaveBeenCalled();
     });
 
