@@ -4,13 +4,16 @@ jest.mock('../../../axios', () => ({
     post: jest.fn(),
     put: jest.fn(),
     delete: jest.fn(),
+  },
+  appAxiosBff: {
+    get: jest.fn(),
   }
 }));
 
 jest.mock('../../../../utils/queryParamsSerializer', () => jest.fn());
 
-import { appAxiosConcursos } from '../../../axios';
-import { getConcursos, getConcursoByUuid, URL } from '../index';
+import { appAxiosConcursos, appAxiosBff } from '../../../axios';
+import { getConcursos, getConcursosBff, getConcursoByUuid, URL } from '../index';
 import type { PaginatedResponse } from '../../../../types/IListRequest';
 import type { IConcurso } from '../IConcursos';
 import queryParamsSerializer from '../../../../utils/queryParamsSerializer';
@@ -233,6 +236,28 @@ describe('Concursos Service', () => {
     it('deve expor função abort', () => {
       const { abort } = getConcursoByUuid('uuid-123');
 
+      expect(typeof abort).toBe('function');
+    });
+  });
+
+  describe('getConcursosBff', () => {
+    const mockBff = appAxiosBff as jest.Mocked<typeof appAxiosBff>;
+    const url = '/api/v1/alvo/processos-concursos/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO';
+    const opcoes = [{ value: 'c1', label: 'Concurso 1', cargos: [] }];
+
+    it('busca no BFF com os mesmos filtros da busca direta', async () => {
+      mockBff.get.mockResolvedValueOnce({ data: opcoes });
+      const signal = new AbortController().signal;
+
+      const { response, abort } = getConcursosBff({ signal });
+
+      await expect(response).resolves.toEqual(opcoes);
+      expect(URL.getConcursosBff()).toBe(url);
+      expect(mockBff.get).toHaveBeenCalledWith(
+        url,
+        expect.objectContaining({ signal, paramsSerializer: queryParamsSerializer }),
+      );
+      expect(mockAxios.get).not.toHaveBeenCalled();
       expect(typeof abort).toBe('function');
     });
   });
