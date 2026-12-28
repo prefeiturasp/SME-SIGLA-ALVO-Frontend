@@ -1,5 +1,5 @@
 import type { AxiosRequestConfig } from "axios";
-import { appAxiosBff, appAxiosConcursos } from "../../axios";
+import { appAxiosBff } from "../../axios";
 import type {
   IConcurso,
   IConcursoDetalhe,
@@ -10,11 +10,11 @@ import type { IListRequest, PaginatedResponse } from "../../../types/IListReques
 import queryParamsSerializer from "../../../utils/queryParamsSerializer";
 
 export const URL = {
-  getConcursos: () => `/api/v1/alvo/processos-concursos/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO`,
-  listarConcursos: () => `/api/v1/concursos/`,
-  getConcursoByUuid: (uuid: string) => `/api/v1/concursos/${uuid}/`,
-  postConcurso: () => `/api/v1/concursos/`,
-  patchConcurso: (uuid: string) => `/api/v1/concursos/${uuid}/`,
+  getConcursos: () => `/api/v1/alvo/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO`,
+  listarConcursos: () => `/api/v1/alvo/concursos/`,
+  getConcursoByUuid: (uuid: string) => `/api/v1/alvo/concursos/${uuid}/`,
+  postConcurso: () => `/api/v1/alvo/concursos/`,
+  patchConcurso: (uuid: string) => `/api/v1/alvo/concursos/${uuid}/`,
 };
 
 
@@ -47,7 +47,7 @@ export const getConcursoByUuid = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosConcursos
+  const response = appAxiosBff
     .get<IConcursoDetalhe>(URL.getConcursoByUuid(uuid), {
       signal,
       ...axiosRequestConfig,
@@ -66,7 +66,7 @@ export const listarConcursos = (
   const { pagination, filters, ...rest } = listRequest;
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosConcursos
+  const response = appAxiosBff
     .get<PaginatedResponse<IConcursoLista>>(URL.listarConcursos(), {
       params: { ...pagination, ...filters, ...rest },
       paramsSerializer: queryParamsSerializer,
@@ -84,7 +84,7 @@ export const postConcurso = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosConcursos
+  const response = appAxiosBff
     .post<IConcursoLista>(URL.postConcurso(), payload, {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,
@@ -101,7 +101,7 @@ export const patchConcurso = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosConcursos
+  const response = appAxiosBff
     .patch<IConcursoLista>(URL.patchConcurso(uuid), payload, {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,
