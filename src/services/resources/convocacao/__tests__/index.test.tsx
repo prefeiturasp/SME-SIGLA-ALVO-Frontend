@@ -21,9 +21,7 @@ import {
   getProcessoConvocacaoPorUUID,
   postProcessoConvocacao,
   patchProcessoConvocacao,
-  getProcessoConvocacaoPorUUIDBff,
-  patchProcessoConvocacaoBff,
-  patchAtualizarPassoProcessoBff,
+  patchAtualizarPassoProcesso,
   getProcessoConvocacaoById,
   createSample,
   editSample,
@@ -67,7 +65,7 @@ describe('Convocacao Service', () => {
         '/api/v1/alvo/processos-convocacao/'
       );
       expect(URL.getProcessoConvocacaoPorUUID('uuid-123')).toBe(
-        '/api/v1/processos-convocacao/uuid-123/'
+        '/api/v1/alvo/processos-convocacao/uuid-123/'
       );
       expect(URL.getConcursosOptions()).toBe(
         '/api/v1/alvo/processos-convocacao/filtros/'
@@ -75,17 +73,11 @@ describe('Convocacao Service', () => {
       expect(URL.postProcessoConvocacao()).toBe(
         '/api/v1/alvo/processos-convocacao/'
       );
-      expect(URL.getProcessoConvocacaoPorUUIDBff('uuid-123')).toBe(
-        '/api/v1/alvo/processos-convocacao/uuid-123/'
-      );
-      expect(URL.patchProcessoConvocacaoBff('uuid-123')).toBe(
-        '/api/v1/alvo/processos-convocacao/uuid-123/'
-      );
-      expect(URL.patchAtualizarPassoProcessoBff('uuid-123')).toBe(
-        '/api/v1/alvo/processos-convocacao/uuid-123/passo/'
-      );
       expect(URL.patchProcessoConvocacao('uuid-123')).toBe(
-        '/api/v1/processos-convocacao/uuid-123/'
+        '/api/v1/alvo/processos-convocacao/uuid-123/'
+      );
+      expect(URL.patchAtualizarPassoProcesso('uuid-123')).toBe(
+        '/api/v1/alvo/processos-convocacao/uuid-123/passo/'
       );
       expect(URL.getProcessoConvocacaoById('uuid-123')).toBe(
         '/api/v1/processos-convocacao/uuid-123/'
@@ -255,11 +247,11 @@ describe('Convocacao Service', () => {
     };
 
     it('faz GET com UUID correto', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockData });
+      mockBff.get.mockResolvedValueOnce({ data: mockData });
       const { response } = getProcessoConvocacaoPorUUID(uuid);
 
       await expect(response).resolves.toEqual(mockData);
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getProcessoConvocacaoPorUUID(uuid),
         expect.objectContaining({
           signal: expect.any(AbortSignal),
@@ -268,18 +260,18 @@ describe('Convocacao Service', () => {
     });
 
     it('aceita configurações adicionais do axios', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockData });
+      mockBff.get.mockResolvedValueOnce({ data: mockData });
       const { response } = getProcessoConvocacaoPorUUID(uuid, { timeout: 5000 });
       await response;
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({ timeout: 5000 }),
       );
     });
 
     it('expõe função abort', () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockData });
+      mockBff.get.mockResolvedValueOnce({ data: mockData });
       const { abort } = getProcessoConvocacaoPorUUID(uuid);
       expect(typeof abort).toBe('function');
     });
@@ -303,19 +295,18 @@ describe('Convocacao Service', () => {
       uuid: 'uuid-123',
     };
 
-    it('faz POST no BFF com payload correto', async () => {
+    it('faz POST com payload correto', async () => {
       mockBff.post.mockResolvedValueOnce({ data: mockResponse });
       const { response } = postProcessoConvocacao(payload);
 
       await expect(response).resolves.toEqual(mockResponse);
       expect(mockBff.post).toHaveBeenCalledWith(
-        '/api/v1/alvo/processos-convocacao/',
+        URL.postProcessoConvocacao(),
         payload,
         expect.objectContaining({
           signal: expect.any(AbortSignal),
         })
       );
-      expect(mockAxios.post).not.toHaveBeenCalled();
     });
 
     it('usa signal do axiosRequestConfig quando fornecido', async () => {
@@ -334,53 +325,6 @@ describe('Convocacao Service', () => {
     it('expõe função abort', () => {
       mockBff.post.mockResolvedValueOnce({ data: mockResponse });
       const { abort } = postProcessoConvocacao(payload);
-      expect(typeof abort).toBe('function');
-    });
-  });
-
-  describe('passo 1 via BFF', () => {
-    const url = '/api/v1/alvo/processos-convocacao/uuid-123/';
-    const processo = { uuid: 'uuid-123', passo: 1 };
-    const customSignal = new AbortController().signal;
-
-    it('consulta o detalhe no BFF', async () => {
-      mockBff.get.mockResolvedValueOnce({ data: processo });
-
-      const { response, abort } = getProcessoConvocacaoPorUUIDBff('uuid-123', { signal: customSignal });
-
-      await expect(response).resolves.toEqual(processo);
-      expect(mockBff.get).toHaveBeenCalledWith(url, expect.objectContaining({ signal: customSignal }));
-      expect(mockAxios.get).not.toHaveBeenCalled();
-      expect(typeof abort).toBe('function');
-    });
-
-    it('atualiza o processo no BFF', async () => {
-      mockBff.patch.mockResolvedValueOnce({ data: processo });
-
-      const { response, abort } = patchProcessoConvocacaoBff('uuid-123', { descricao: 'Nova' });
-
-      await expect(response).resolves.toEqual(processo);
-      expect(mockBff.patch).toHaveBeenCalledWith(
-        url,
-        { descricao: 'Nova' },
-        expect.objectContaining({ signal: expect.any(AbortSignal) }),
-      );
-      expect(mockAxios.patch).not.toHaveBeenCalled();
-      expect(typeof abort).toBe('function');
-    });
-
-    it('atualiza o passo no BFF', async () => {
-      mockBff.patch.mockResolvedValueOnce({ data: processo });
-
-      const { response, abort } = patchAtualizarPassoProcessoBff('uuid-123', 2);
-
-      await expect(response).resolves.toEqual(processo);
-      expect(mockBff.patch).toHaveBeenCalledWith(
-        `${url}passo/`,
-        { passo: 2 },
-        expect.objectContaining({ signal: expect.any(AbortSignal) }),
-      );
-      expect(mockAxios.patch).not.toHaveBeenCalled();
       expect(typeof abort).toBe('function');
     });
   });
@@ -405,11 +349,11 @@ describe('Convocacao Service', () => {
     };
 
     it('faz PATCH com payload correto', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const { response } = patchProcessoConvocacao(uuid, payload);
 
       await expect(response).resolves.toEqual(mockResponse);
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchProcessoConvocacao(uuid),
         payload,
         expect.objectContaining({
@@ -419,12 +363,12 @@ describe('Convocacao Service', () => {
     });
 
     it('usa signal do axiosRequestConfig quando fornecido', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const customSignal = new AbortController().signal;
       const { response } = patchProcessoConvocacao(uuid, payload, { signal: customSignal });
       await response;
 
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         expect.any(String),
         expect.any(Object),
         expect.objectContaining({ signal: customSignal }),
@@ -432,8 +376,25 @@ describe('Convocacao Service', () => {
     });
 
     it('expõe função abort', () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const { abort } = patchProcessoConvocacao(uuid, payload);
+      expect(typeof abort).toBe('function');
+    });
+  });
+
+  describe('patchAtualizarPassoProcesso', () => {
+    it('atualiza o passo no BFF', async () => {
+      mockBff.patch.mockResolvedValueOnce({ data: { uuid: 'uuid-123', passo: 2 } });
+
+      const { response, abort } = patchAtualizarPassoProcesso('uuid-123', 2);
+
+      await expect(response).resolves.toEqual({ uuid: 'uuid-123', passo: 2 });
+      expect(mockBff.patch).toHaveBeenCalledWith(
+        '/api/v1/alvo/processos-convocacao/uuid-123/passo/',
+        { passo: 2 },
+        expect.objectContaining({ signal: expect.any(AbortSignal) }),
+      );
+      expect(mockAxios.patch).not.toHaveBeenCalled();
       expect(typeof abort).toBe('function');
     });
   });
@@ -704,6 +665,7 @@ describe('Convocacao Service', () => {
     beforeEach(() => {
       mockBff.get.mockResolvedValue({ data: [] });
       mockBff.post.mockResolvedValue({ data: {} });
+      mockBff.patch.mockResolvedValue({ data: {} });
       mockAxios.get.mockResolvedValue({ data: [] });
       mockAxios.post.mockResolvedValue({ data: {} });
       mockAxios.put.mockResolvedValue({ data: {} });

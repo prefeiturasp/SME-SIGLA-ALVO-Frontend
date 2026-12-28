@@ -10,16 +10,12 @@ jest.mock('../../../services', () => ({
   API: {
     Concursos: {
       getConcursos: jest.fn(),
-      getConcursosBff: jest.fn(),
     },
     Convocacao: {
       getProcessoConvocacaoPorUUID: jest.fn(),
-      getProcessoConvocacaoPorUUIDBff: jest.fn(),
       postProcessoConvocacao: jest.fn(),
       patchProcessoConvocacao: jest.fn(),
-      patchProcessoConvocacaoBff: jest.fn(),
       patchAtualizarPassoProcesso: jest.fn(),
-      patchAtualizarPassoProcessoBff: jest.fn(),
     },
   },
 }));
@@ -98,33 +94,22 @@ const renderizar = (caminho: string) =>
 const campo = (nome: string) => screen.getByLabelText(nome) as HTMLInputElement;
 const avancar = () => fireEvent.click(screen.getByRole('button', { name: /Salvar e avançar/ }));
 
-const esperarSemChamadaDireta = () => {
-  expect(API.Concursos.getConcursos).not.toHaveBeenCalled();
-  expect(API.Convocacao.getProcessoConvocacaoPorUUID).not.toHaveBeenCalled();
-  expect(API.Convocacao.patchProcessoConvocacao).not.toHaveBeenCalled();
-  expect(API.Convocacao.patchAtualizarPassoProcesso).not.toHaveBeenCalled();
-};
-
-describe('DadosDoProcesso via BFF', () => {
+describe('DadosDoProcesso', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     window.sessionStorage.clear();
-    (API.Concursos.getConcursosBff as jest.Mock).mockImplementation(() =>
+    (API.Concursos.getConcursos as jest.Mock).mockImplementation(() =>
       resposta([{ value: 'c1', label: 'Concurso 1' }]),
     );
-    (API.Concursos.getConcursos as jest.Mock).mockImplementation(() => resposta([]));
-    (API.Convocacao.getProcessoConvocacaoPorUUIDBff as jest.Mock).mockImplementation(() => resposta(processo));
     (API.Convocacao.getProcessoConvocacaoPorUUID as jest.Mock).mockImplementation(() => resposta(processo));
     (API.Convocacao.postProcessoConvocacao as jest.Mock).mockImplementation(() => resposta(processo));
-    (API.Convocacao.patchProcessoConvocacaoBff as jest.Mock).mockImplementation(() => resposta(processo));
     (API.Convocacao.patchProcessoConvocacao as jest.Mock).mockImplementation(() => resposta(processo));
-    (API.Convocacao.patchAtualizarPassoProcessoBff as jest.Mock).mockImplementation(() => resposta(processo));
     (API.Convocacao.patchAtualizarPassoProcesso as jest.Mock).mockImplementation(() => resposta(processo));
   });
 
-  it('cria a convocação e registra o passo pelo BFF', async () => {
+  it('cria a convocação e registra o passo', async () => {
     renderizar('/processos/convocacao/dados-processo/criar');
-    await waitFor(() => expect(API.Concursos.getConcursosBff).toHaveBeenCalled());
+    await waitFor(() => expect(API.Concursos.getConcursos).toHaveBeenCalled());
 
     Object.entries(formulario).forEach(([nome, valor]) =>
       fireEvent.change(campo(nome), { target: { value: valor } }),
@@ -136,26 +121,24 @@ describe('DadosDoProcesso via BFF', () => {
       ...payload,
       descricao: processo.descricao,
     });
-    expect(API.Convocacao.patchAtualizarPassoProcessoBff).toHaveBeenCalledWith('u1', 1);
-    esperarSemChamadaDireta();
+    expect(API.Convocacao.patchAtualizarPassoProcesso).toHaveBeenCalledWith('u1', 1);
   });
 
-  it('edita a convocação e registra o passo pelo BFF', async () => {
+  it('edita a convocação e registra o passo', async () => {
     renderizar('/processos/convocacao/editar/u1/dados-processo');
     await waitFor(() => expect(campo('descricao').value).toBe(processo.descricao));
-    await waitFor(() => expect(API.Concursos.getConcursosBff).toHaveBeenCalled());
+    await waitFor(() => expect(API.Concursos.getConcursos).toHaveBeenCalled());
 
     fireEvent.change(campo('descricao'), { target: { value: 'Nova descrição' } });
     avancar();
 
     expect(await screen.findByText('passo 2')).toBeInTheDocument();
-    expect(API.Convocacao.getProcessoConvocacaoPorUUIDBff).toHaveBeenCalledWith('u1', expect.any(Object));
-    expect(API.Convocacao.getProcessoConvocacaoPorUUIDBff).toHaveBeenCalledTimes(2);
-    expect(API.Convocacao.patchProcessoConvocacaoBff).toHaveBeenCalledWith('u1', {
+    expect(API.Convocacao.getProcessoConvocacaoPorUUID).toHaveBeenCalledWith('u1', expect.any(Object));
+    expect(API.Convocacao.getProcessoConvocacaoPorUUID).toHaveBeenCalledTimes(2);
+    expect(API.Convocacao.patchProcessoConvocacao).toHaveBeenCalledWith('u1', {
       ...payload,
       descricao: 'Nova descrição',
     });
-    expect(API.Convocacao.patchAtualizarPassoProcessoBff).toHaveBeenCalledWith('u1', 1);
-    esperarSemChamadaDireta();
+    expect(API.Convocacao.patchAtualizarPassoProcesso).toHaveBeenCalledWith('u1', 1);
   });
 });
