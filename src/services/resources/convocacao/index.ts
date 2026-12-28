@@ -6,14 +6,11 @@ import queryParamsSerializer from "../../../utils/queryParamsSerializer";
 
 export const URL = {
   getProcessosConvocacao: () => `/api/v1/alvo/processos-convocacao/`,
-  getProcessoConvocacaoPorUUID: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
+  getProcessoConvocacaoPorUUID: (uuid: string) => `/api/v1/alvo/processos-convocacao/${uuid}/`,
   getConcursosOptions: () => `/api/v1/alvo/processos-convocacao/filtros/`,
   postProcessoConvocacao: () => `/api/v1/alvo/processos-convocacao/`,
-  getProcessoConvocacaoPorUUIDBff: (uuid: string) => `/api/v1/alvo/processos-convocacao/${uuid}/`,
-  patchProcessoConvocacaoBff: (uuid: string) => `/api/v1/alvo/processos-convocacao/${uuid}/`,
-  patchAtualizarPassoProcessoBff: (processoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/passo/`,
-  patchProcessoConvocacao: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
-  patchAtualizarPassoProcesso: (processoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/passo/`,
+  patchProcessoConvocacao: (uuid: string) => `/api/v1/alvo/processos-convocacao/${uuid}/`,
+  patchAtualizarPassoProcesso: (processoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/passo/`,
   deleteProcessoConvocacao: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
   getProcessoConvocacaoById:(uuid: string) => `/api/v1/processos-convocacao/${uuid}/`,
   postFinalizarProcessoConvocacao: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/finalizar/`,
@@ -86,7 +83,7 @@ export const getProcessoConvocacaoPorUUID = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .get<IProcessoConvocacaoDetalhe>(URL.getProcessoConvocacaoPorUUID(uuid), {
       signal,
       ...axiosRequestConfig,
@@ -126,7 +123,7 @@ export const patchProcessoConvocacao = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .patch<IProcessoConvocacao>(URL.patchProcessoConvocacao(uuid), payload, {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,
@@ -146,67 +143,8 @@ export const patchAtualizarPassoProcesso = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .patch<IProcessoConvocacao>(URL.patchAtualizarPassoProcesso(processoUuid), { passo }, {
-      signal: axiosRequestConfig?.signal || signal,
-      ...axiosRequestConfig,
-    })
-    .then((response) => response.data);
-
-  return {
-    response,
-    abort,
-  };
-};
-
-export const getProcessoConvocacaoPorUUIDBff = (
-  uuid: string,
-  axiosRequestConfig?: AxiosRequestConfig
-) => {
-  const { signal, abort } = new AbortController();
-
-  const response = appAxiosBff
-    .get<IProcessoConvocacaoDetalhe>(URL.getProcessoConvocacaoPorUUIDBff(uuid), {
-      signal,
-      ...axiosRequestConfig,
-    })
-    .then((response) => response.data);
-
-  return {
-    response,
-    abort,
-  };
-};
-
-export const patchProcessoConvocacaoBff = (
-  uuid: string,
-  payload: Partial<IPostProcessoConvocacaoPayload>,
-  axiosRequestConfig?: AxiosRequestConfig
-) => {
-  const { signal, abort } = new AbortController();
-
-  const response = appAxiosBff
-    .patch<IProcessoConvocacao>(URL.patchProcessoConvocacaoBff(uuid), payload, {
-      signal: axiosRequestConfig?.signal || signal,
-      ...axiosRequestConfig,
-    })
-    .then((response) => response.data);
-
-  return {
-    response,
-    abort,
-  };
-};
-
-export const patchAtualizarPassoProcessoBff = (
-  processoUuid: string,
-  passo: 1 | 2 | 3 | 4,
-  axiosRequestConfig?: AxiosRequestConfig
-) => {
-  const { signal, abort } = new AbortController();
-
-  const response = appAxiosBff
-    .patch<IProcessoConvocacao>(URL.patchAtualizarPassoProcessoBff(processoUuid), { passo }, {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,
     })

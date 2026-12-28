@@ -8,7 +8,7 @@ export const usePatchProcessoConvocacao = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({uuid,payload}: {uuid:string,payload: Partial<IPostProcessoConvocacaoPayload>}) =>
-      API.Convocacao.patchProcessoConvocacaoBff(uuid, payload).response,
+      API.Convocacao.patchProcessoConvocacao(uuid, payload).response,
     onSuccess: (_resposta, { uuid }) => {
       queryClient.invalidateQueries({ queryKey: ["getProcessoConvocacaoPorUUID", uuid] });
       notification.success({

@@ -40,7 +40,7 @@ const DadosDoProcesso: React.FC = () => {
     hasEdits,
     patchProcessoFromForm
     } = useNovaConvocacaoCandidatos();
-  const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao({ viaBff: true });
+  const patchPassoProcessoConvocacaoMutation = usePatchPassoProcessoConvocacao();
   const breadcrumbItems = [
     {
       title: (
