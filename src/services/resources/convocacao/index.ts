@@ -16,11 +16,8 @@ export const URL = {
   postFinalizarProcessoConvocacao: (uuid: string) => `/api/v1/processos-convocacao/${uuid}/finalizar/`,
   postHistoricoCandidatos: () => `/api/v1/processos-convocacao/historico-candidatos/`,
   getProcessosConvocacaoOptions: () => `/api/v1/processos-convocacao/?formato=select`,
-  getCargos: () => `/api/v1/cargos/`,
-  getCargosPorConcurso: (concursoUuid: string) => `/api/v1/cargos/concurso/${concursoUuid}/`,
   getCargosProcesso: (processoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/cargos/`,
   postCargosProcesso: (processoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/cargos/`,
-  patchCargoProcesso: (processoUuid: string, cargoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/cargos/${cargoUuid}/`,
   deleteCargoProcesso: (processoUuid: string, cargoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/cargos/${cargoUuid}/`,
   postEnvioEmail: () => `/api/v1/envio-email/`,
   getHistoricoEnvioEmail: () => `/api/v1/envio-email/`,
@@ -315,45 +312,6 @@ export const getProcessosConvocacaoOptions = (
  };
 };
 
-// TODO adicionar JWT no header Authorization
-export const getCargosData = (
-   axiosRequestConfig?: AxiosRequestConfig
-) => {
-   const { signal, abort } = new AbortController();
-
-  const response = appAxiosProcessoConvocacao
-    .get<IBackendWithSubOptions[]>(URL.getCargos(), {
-       signal,
-      ...axiosRequestConfig,
-    })
-    .then((response) => response.data);
-
-  return {
-    response,
-    abort,
-  };
-};
-
-// TODO adicionar JWT no header Authorization
-export const getCargosPorConcursoData = (
-  concursoUuid: string,
-  axiosRequestConfig?: AxiosRequestConfig
-) => {
-   const { signal, abort } = new AbortController();
-
-  const response = appAxiosProcessoConvocacao
-    .get<IBackendWithSubOptions[]>(URL.getCargosPorConcurso(concursoUuid), {
-       signal,
-      ...axiosRequestConfig,
-    })
-    .then((response) => response.data);
-
-  return {
-    response,
-    abort,
-  };
-};
-
 /**
  * Busca os cargos de um processo de convocação
  */
@@ -449,27 +407,6 @@ export const getDetalheEnvioEmail = (
       ...axiosRequestConfig,
     })
     .then((res) => res.data);
-
-  return {
-    response,
-    abort,
-  };
-};
-
-export const patchCargoProcesso = (
-  processoUuid: string,
-  cargoUuid: string,
-  payload: Partial<ICargoProcesso>,
-  axiosRequestConfig?: AxiosRequestConfig
-) => {
-  const { signal, abort } = new AbortController();
-
-  const response = appAxiosProcessoConvocacao
-    .patch(URL.patchCargoProcesso(processoUuid, cargoUuid), payload, {
-      signal: axiosRequestConfig?.signal || signal,
-      ...axiosRequestConfig,
-    })
-    .then((response) => response.data);
 
   return {
     response,

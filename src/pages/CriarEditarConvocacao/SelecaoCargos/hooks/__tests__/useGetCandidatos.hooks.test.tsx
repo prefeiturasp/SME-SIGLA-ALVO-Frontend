@@ -2,15 +2,14 @@ import React from "react";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+const mockGetCandidatos = jest.fn(() => ({ response: Promise.resolve([{ id: 1 }]), abort: () => {} }));
+
 // Mock dos serviços para evitar axios/import.meta
 jest.mock("../../../../../services", () => ({
   __esModule: true,
   API: {
     Candidatos: {
-      getCandidatos: () => {
-        const { signal } = new AbortController();
-        return { response: Promise.resolve([{ id: 1 }]), abort: () => {} };
-      },
+      getCandidatos: () => mockGetCandidatos(),
       getCandidatosHabilitados: (params: any) => {
         const { signal } = new AbortController();
         return { response: Promise.resolve([{ id: 2, params }]), abort: () => {} };
@@ -49,13 +48,15 @@ describe("Hooks de busca de candidatos (SelecaoCargos)", () => {
     expect(result.current.candidatosData).toBeUndefined();
   });
 
-  it("useGetCandidatos: busca lista geral quando buscarCandidatos=true sem params", async () => {
+  it("useGetCandidatos: não busca a lista geral quando não há params", async () => {
     const { result } = renderHook(() => useGetCandidatos(true), {
       wrapper: ({ children }) => wrapperFc(children),
     });
     await waitFor(() => {
-      expect(Array.isArray(result.current.candidatosData as any)).toBe(true);
+      expect(result.current.candidatosIsLoading).toBe(false);
     });
+    expect(mockGetCandidatos).not.toHaveBeenCalled();
+    expect(result.current.candidatosData).toBeUndefined();
   });
 
   it("useGetCandidatos: busca habilitados quando params presentes", async () => {
@@ -98,11 +99,6 @@ describe("Hooks de busca de candidatos (SelecaoCargos)", () => {
     await waitFor(() => {
       expect(Array.isArray(result.current.candidatosData as any)).toBe(true);
     });
-    const resp = await result.current.fetchCandidatosNow({
-      concurso_uuid: "c-1",
-      quantidade: 1,
-    });
-    expect(Array.isArray(resp as any)).toBe(true);
   });
 
   it("useGetCandidatosReposicao: só busca com enabled e params", async () => {
@@ -121,11 +117,6 @@ describe("Hooks de busca de candidatos (SelecaoCargos)", () => {
     await waitFor(() => {
       expect(Array.isArray(result.current.candidatosData as any)).toBe(true);
     });
-    const resp = await result.current.fetchCandidatosNow({
-      concurso_uuid: "c-1",
-      pcd: 1,
-    });
-    expect(Array.isArray(resp as any)).toBe(true);
   });
 
   it("useGetCandidatosReconvocacao: só busca com enabled e params", async () => {

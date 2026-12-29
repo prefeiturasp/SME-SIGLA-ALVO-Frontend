@@ -29,11 +29,8 @@ import {
   deleteSample,
   getConcursosOptions,
   getProcessosConvocacaoOptions,
-  getCargosData,
-  getCargosPorConcursoData,
   getCargosProcesso,
   postCargosProcesso,
-  patchCargoProcesso,
   deleteCargoProcesso,
   URL,
 } from '../index';
@@ -92,18 +89,11 @@ describe('Convocacao Service', () => {
       expect(URL.getProcessosConvocacaoOptions()).toBe(
         '/api/v1/processos-convocacao/?formato=select'
       );
-      expect(URL.getCargos()).toBe('/api/v1/cargos/');
-      expect(URL.getCargosPorConcurso('uuid-123')).toBe(
-        '/api/v1/cargos/concurso/uuid-123/'
-      );
       expect(URL.getCargosProcesso('proc-uuid')).toBe(
         '/api/v1/alvo/processos-convocacao/proc-uuid/cargos/'
       );
       expect(URL.postCargosProcesso('proc-uuid')).toBe(
         '/api/v1/alvo/processos-convocacao/proc-uuid/cargos/'
-      );
-      expect(URL.patchCargoProcesso('proc-uuid', 'cargo-uuid')).toBe(
-        '/api/v1/processos-convocacao/proc-uuid/cargos/cargo-uuid/'
       );
       expect(URL.deleteCargoProcesso('proc-uuid', 'cargo-uuid')).toBe(
         '/api/v1/alvo/processos-convocacao/proc-uuid/cargos/cargo-uuid/'
@@ -206,7 +196,6 @@ describe('Convocacao Service', () => {
 
   describe('Concursos/Cargos', () => {
     const options: IBackendWithSubOptions = { value: 'v', label: 'l', cargos: [], concursos: [] };
-    const list: IBackendWithSubOptions[] = [options];
 
     it('getConcursosOptions', async () => {
       mockBff.get.mockResolvedValueOnce({ data: options });
@@ -214,20 +203,6 @@ describe('Convocacao Service', () => {
       await expect(response).resolves.toEqual(options);
       expect(mockBff.get).toHaveBeenCalledWith('/api/v1/alvo/processos-convocacao/filtros/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
       expect(mockAxios.get).not.toHaveBeenCalled();
-    });
-
-    it('getCargosData', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: list });
-      const { response } = getCargosData();
-      await expect(response).resolves.toEqual(list);
-      expect(mockAxios.get).toHaveBeenCalledWith('/api/v1/cargos/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
-    });
-
-    it('getCargosPorConcursoData', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: list });
-      const { response } = getCargosPorConcursoData('uuid');
-      await expect(response).resolves.toEqual(list);
-      expect(mockAxios.get).toHaveBeenCalledWith('/api/v1/cargos/concurso/uuid/', expect.objectContaining({ signal: expect.any(AbortSignal) }));
     });
   });
 
@@ -583,48 +558,6 @@ describe('Convocacao Service', () => {
     });
   });
 
-  describe('patchCargoProcesso', () => {
-    const processoUuid = 'proc-uuid';
-    const cargoUuid = 'cargo-uuid';
-    const payload: Partial<ICargoProcesso> = {
-      vagas: 15,
-    };
-    const mockResponse = { success: true };
-
-    it('faz PATCH com payload correto', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
-      const { response } = patchCargoProcesso(processoUuid, cargoUuid, payload);
-
-      await expect(response).resolves.toEqual(mockResponse);
-      expect(mockAxios.patch).toHaveBeenCalledWith(
-        URL.patchCargoProcesso(processoUuid, cargoUuid),
-        payload,
-        expect.objectContaining({
-          signal: expect.any(AbortSignal),
-        })
-      );
-    });
-
-    it('usa signal do axiosRequestConfig quando fornecido', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
-      const customSignal = new AbortController().signal;
-      const { response } = patchCargoProcesso(processoUuid, cargoUuid, payload, { signal: customSignal });
-      await response;
-
-      expect(mockAxios.patch).toHaveBeenCalledWith(
-        expect.any(String),
-        expect.any(Object),
-        expect.objectContaining({ signal: customSignal }),
-      );
-    });
-
-    it('expõe função abort', () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
-      const { abort } = patchCargoProcesso(processoUuid, cargoUuid, payload);
-      expect(typeof abort).toBe('function');
-    });
-  });
-
   describe('deleteCargoProcesso', () => {
     const processoUuid = 'proc-uuid';
     const cargoUuid = 'cargo-uuid';
@@ -719,11 +652,8 @@ describe('Convocacao Service', () => {
         deleteSample(1),
         getConcursosOptions(),
         getProcessosConvocacaoOptions(),
-        getCargosData(),
-        getCargosPorConcursoData('z'),
         getCargosProcesso('proc-uuid'),
         postCargosProcesso('proc-uuid', []),
-        patchCargoProcesso('proc-uuid', 'cargo-uuid', {}),
         deleteCargoProcesso('proc-uuid', 'cargo-uuid'),
       ];
       fns.forEach(({ abort }) => {
