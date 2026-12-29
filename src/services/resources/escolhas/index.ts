@@ -1,5 +1,5 @@
 import type { AxiosRequestConfig } from "axios";
-import { appAxiosEscolhas } from "../../axios";
+import { appAxiosBff, appAxiosEscolhas } from "../../axios";
 import type {
   IEscolhasFiltro,
   IDREsResponse,
@@ -14,7 +14,7 @@ import type {  IVagasResponse } from "../convocacao/IConvocacao";
 import type { IInclusaoVagasEscolasPayload } from "./IEscolhas";
 
 export const URL = {
-  getVagasEscolas: () => `/api/v1/vagas-escolas/`,
+  getVagasEscolas: () => `/api/v1/alvo/escolha/vagas-escolas/`,
   patchVagasEscolasUtilizadas: () => `/api/v1/vagas-escolas/utilizadas/`,
   getDREs: () => `/api/v1/dres/`,
   getEscolas: () => `/api/v1/escolas/`,
@@ -35,7 +35,7 @@ export const getVagasEscolas = (
 ) => {
   const { signal, abort } = new AbortController();
   const { pagination, filters, ...rest } = listRequest;
-  const response = appAxiosEscolhas    
+  const response = appAxiosBff    
     .get<IVagasResponse>(URL.getVagasEscolas(), {
       params: { ...pagination, ...filters, ...rest, ...params },      
       paramsSerializer: queryParamsSerializer,

@@ -24,8 +24,6 @@ export const useGetCandidatosReposicao = (
   return {
     candidatosData: candidatosData,
     candidatosIsLoading,
-    fetchCandidatosNow: (params: { concurso_uuid: string; geral?: number; pcd?: number; nna?: number; codigo_cargo?: string }) =>
-      API.Candidatos.getCandidatosHabilitadosReposicao(params).response,
   };
 };
 

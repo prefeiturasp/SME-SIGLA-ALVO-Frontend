@@ -10,15 +10,11 @@ export const useGetCandidatos = (
     queryKey: parametros 
       ? ["getCandidatosHabilitados", parametros] 
       : ["getCandidatos"],
-    queryFn: ({ signal }) => {
-      if (parametros) {
-        return API.Candidatos.getCandidatosHabilitados(parametros, { signal }).response;
-      }
-      return API.Candidatos.getCandidatos({ signal }).response;
-    },
+    queryFn: ({ signal }) =>
+      API.Candidatos.getCandidatosHabilitados(parametros!, { signal }).response,
     staleTime: 0,
     retry: 0,
-    enabled: buscarCandidatos, // Só executa quando buscarCandidatos for true
+    enabled: buscarCandidatos && !!parametros,
   });
 
   return {

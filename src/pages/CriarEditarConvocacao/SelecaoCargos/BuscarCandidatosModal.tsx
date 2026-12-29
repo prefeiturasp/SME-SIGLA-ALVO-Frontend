@@ -166,7 +166,7 @@ const BuscarCandidatosModal: React.FC<BuscarCandidatosModalProps> = ({
   }, [visible, cargoEmEdicao]);
 
   const { candidatosData, candidatosIsLoading, fetchCandidatosNow } = useGetCandidatos(
-    mostrarTabelaCandidatos && !isReposicao && !isReconvocacao && !isNovaAutorizacao, 
+    mostrarTabelaCandidatos && !isMandadoJudicial && !isReposicao && !isReconvocacao && !isNovaAutorizacao, 
     parametrosBusca
   );
 

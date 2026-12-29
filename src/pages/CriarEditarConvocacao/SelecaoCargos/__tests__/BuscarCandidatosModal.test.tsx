@@ -381,6 +381,19 @@ describe('BuscarCandidatosModal - Mandado Judicial', () => {
     });
   });
 
+  it('não aciona a busca padrão de candidatos ao buscar por Mandado Judicial', async () => {
+    const user = userEvent.setup();
+    render(<BuscarCandidatosModal {...mandadoJudicialProps} />);
+
+    await user.click(screen.getByRole('button', { name: /buscar/i }));
+
+    await waitFor(() => {
+      expect(mockUseGetCandidatosMandadoJudicial).toHaveBeenCalledWith(true, expect.anything());
+    });
+    const buscasPadraoHabilitadas = mockUseGetCandidatos.mock.calls.filter(([habilitada]) => habilitada);
+    expect(buscasPadraoHabilitadas).toHaveLength(0);
+  });
+
   it('exclui candidato da lista local e atualiza as vagas utilizadas', async () => {
     const user = userEvent.setup();
     mockUseGetCandidatosMandadoJudicial.mockReturnValue({
