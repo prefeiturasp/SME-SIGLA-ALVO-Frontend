@@ -84,12 +84,12 @@ describe('Candidatos Service', () => {
     it('retorna URLs corretas para todas as rotas', () => {
       expect(URL.getCandidatos()).toBe('/api/v1/candidatos/');
       expect(URL.getCandidatoByUuid('abc-123')).toBe('/api/v1/candidatos/abc-123/');
-      expect(URL.getCandidatosHabilitados()).toBe('/api/v1/alvo/candidatos/habilitados/');
+      expect(URL.getCandidatosHabilitados()).toBe('/api/v1/alvo/habilitados/');
       expect(URL.patchCandidatosHabilitadosConvocados()).toBe(
-        '/api/v1/alvo/candidatos/habilitados/convocar/'
+        '/api/v1/alvo/habilitados/convocar/'
       );
       expect(URL.patchCandidatosHabilitadosDesconvocados()).toBe(
-        '/api/v1/alvo/candidatos/habilitados/desconvocar/'
+        '/api/v1/alvo/habilitados/desconvocar/'
       );
       expect(URL.postBuscarPorUuids()).toBe(
         '/api/v1/habilitados/buscar-por-uuids/'
@@ -339,7 +339,7 @@ describe('Candidatos Service', () => {
 
       await expect(response).resolves.toEqual(mockCandidatosData.results);
       expect(mockBff.get).toHaveBeenCalledWith(
-        `/api/v1/alvo/candidatos/habilitados/${rota}/`,
+        `/api/v1/alvo/habilitados/${rota}/`,
         expect.objectContaining({
           params,
           paramsSerializer: queryParamsSerializer,
