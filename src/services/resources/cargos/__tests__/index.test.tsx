@@ -1,5 +1,5 @@
 jest.mock('../../../axios', () => ({
-  appAxiosConcursos: {
+  appAxiosBff: {
     get: jest.fn(),
     post: jest.fn(),
     patch: jest.fn(),
@@ -9,7 +9,7 @@ jest.mock('../../../axios', () => ({
 
 jest.mock('../../../../utils/queryParamsSerializer', () => jest.fn());
 
-import { appAxiosConcursos } from '../../../axios';
+import { appAxiosBff } from '../../../axios';
 import {
   getCargosAutorizacoesPublicadas,
   getAutorizacoesPublicadasPorCargo,
@@ -23,7 +23,7 @@ import type { ICargos } from '../ICargos';
 import queryParamsSerializer from '../../../../utils/queryParamsSerializer';
 
 describe('Cargos Service', () => {
-  const mockAxios = appAxiosConcursos as jest.Mocked<typeof appAxiosConcursos>;
+  const mockAxios = appAxiosBff as jest.Mocked<typeof appAxiosBff>;
   const mockParamsSerializer = queryParamsSerializer as jest.MockedFunction<typeof queryParamsSerializer>;
 
   const mockCargosData: PaginatedResponse<ICargos> = {
@@ -41,14 +41,14 @@ describe('Cargos Service', () => {
 
   describe('URL', () => {
     it('retorna URL correta para getCargosAutorizacoesPublicadas', () => {
-      expect(URL.getCargosAutorizacoesPublicadas()).toBe('/api/v1/cargos/autorizacoes-publicadas/');
+      expect(URL.getCargosAutorizacoesPublicadas()).toBe('/api/v1/alvo/cargos/autorizacoes-publicadas/');
     });
 
     it('retorna URL correta para endpoints de autorizações publicadas', () => {
-      expect(URL.getAutorizacoesPublicadasPorCargo('cargo-1')).toBe('/api/v1/autorizacoes-publicadas/?cargo__uuid=cargo-1');
-      expect(URL.postAutorizacaoPublicada()).toBe('/api/v1/autorizacoes-publicadas/');
-      expect(URL.patchAutorizacaoPublicada('aut-1')).toBe('/api/v1/autorizacoes-publicadas/aut-1/');
-      expect(URL.deleteAutorizacaoPublicada('aut-1')).toBe('/api/v1/autorizacoes-publicadas/aut-1/');
+      expect(URL.getAutorizacoesPublicadasPorCargo('cargo-1')).toBe('/api/v1/alvo/autorizacoes-publicadas/?cargo__uuid=cargo-1');
+      expect(URL.postAutorizacaoPublicada()).toBe('/api/v1/alvo/autorizacoes-publicadas/');
+      expect(URL.patchAutorizacaoPublicada('aut-1')).toBe('/api/v1/alvo/autorizacoes-publicadas/aut-1/');
+      expect(URL.deleteAutorizacaoPublicada('aut-1')).toBe('/api/v1/alvo/autorizacoes-publicadas/aut-1/');
     });
   });
 

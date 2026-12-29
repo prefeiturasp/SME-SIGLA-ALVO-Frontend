@@ -1,22 +1,21 @@
 jest.mock('../../../axios', () => ({
-  appAxiosConcursos: {
+  appAxiosBff: {
     get: jest.fn(),
     post: jest.fn(),
-    put: jest.fn(),
-    delete: jest.fn(),
+    patch: jest.fn(),
   }
 }));
 
 jest.mock('../../../../utils/queryParamsSerializer', () => jest.fn());
 
-import { appAxiosConcursos } from '../../../axios';
+import { appAxiosBff } from '../../../axios';
 import { getConcursos, getConcursoByUuid, URL } from '../index';
 import type { PaginatedResponse } from '../../../../types/IListRequest';
 import type { IConcurso } from '../IConcursos';
 import queryParamsSerializer from '../../../../utils/queryParamsSerializer';
 
 describe('Concursos Service', () => {
-  const mockAxios = appAxiosConcursos as jest.Mocked<typeof appAxiosConcursos>;
+  const mockBff = appAxiosBff as jest.Mocked<typeof appAxiosBff>;
   const mockQueryParamsSerializer = queryParamsSerializer as jest.MockedFunction<typeof queryParamsSerializer>;
 
   beforeEach(() => {
@@ -26,9 +25,9 @@ describe('Concursos Service', () => {
 
   describe('URL', () => {
     it('deve retornar URLs corretas para todas as rotas', () => {
-      expect(URL.getConcursos()).toBe('/api/v1/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO');
+      expect(URL.getConcursos()).toBe('/api/v1/alvo/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO');
       expect(URL.getConcursoByUuid('uuid-123')).toBe(
-        '/api/v1/concursos/uuid-123/'
+        '/api/v1/alvo/concursos/uuid-123/'
       );
     });
   });
@@ -54,7 +53,7 @@ describe('Concursos Service', () => {
     };
 
     beforeEach(() => {
-      mockAxios.get.mockResolvedValue({ data: mockConcursosData });
+      mockBff.get.mockResolvedValue({ data: mockConcursosData });
     });
 
     it('deve fazer uma requisição GET com os parâmetros corretos', async () => {
@@ -62,8 +61,8 @@ describe('Concursos Service', () => {
 
       await expect(response).resolves.toEqual(mockConcursosData);
       
-      expect(mockAxios.get).toHaveBeenCalledWith(
-        '/api/v1/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO',
+      expect(mockBff.get).toHaveBeenCalledWith(
+        '/api/v1/alvo/concursos/?formato=select&status=ATIVO&situacao__in=EM_ANDAMENTO,COMPLETO',
         expect.objectContaining({
           paramsSerializer: expect.any(Function),
           signal: expect.any(AbortSignal)
@@ -74,7 +73,7 @@ describe('Concursos Service', () => {
     it('deve usar o paramsSerializer correto', () => {
       getConcursos();
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
           paramsSerializer: queryParamsSerializer
@@ -100,7 +99,7 @@ describe('Concursos Service', () => {
 
       await response;
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
           timeout: 5000,
@@ -112,7 +111,7 @@ describe('Concursos Service', () => {
 
     it('deve lidar com erro na requisição', async () => {
       const error = new Error('Network error');
-      mockAxios.get.mockRejectedValueOnce(error);
+      mockBff.get.mockRejectedValueOnce(error);
 
       const { response } = getConcursos();
 
@@ -122,7 +121,7 @@ describe('Concursos Service', () => {
     it('deve incluir um signal na requisição', () => {
       getConcursos();
 
-      const callConfig = mockAxios.get.mock.calls[0][1];
+      const callConfig = mockBff.get.mock.calls[0][1];
       expect(callConfig?.signal).toBeDefined();
     });
 
@@ -158,7 +157,7 @@ describe('Concursos Service', () => {
     };
 
     beforeEach(() => {
-      mockAxios.get.mockResolvedValue({ data: mockConcursoData });
+      mockBff.get.mockResolvedValue({ data: mockConcursoData });
     });
 
     it('deve fazer uma requisição GET com o uuid correto', async () => {
@@ -167,7 +166,7 @@ describe('Concursos Service', () => {
 
       await expect(response).resolves.toEqual(mockConcursoData);
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getConcursoByUuid(uuid),
         expect.objectContaining({
           signal: expect.any(AbortSignal),
@@ -194,7 +193,7 @@ describe('Concursos Service', () => {
 
       await response;
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getConcursoByUuid(uuid),
         expect.objectContaining({
           timeout: 5000,
@@ -206,7 +205,7 @@ describe('Concursos Service', () => {
 
     it('deve lidar com erro na requisição', async () => {
       const error = new Error('Network error');
-      mockAxios.get.mockRejectedValueOnce(error);
+      mockBff.get.mockRejectedValueOnce(error);
 
       const { response } = getConcursoByUuid('uuid-123');
 
@@ -216,7 +215,7 @@ describe('Concursos Service', () => {
     it('deve incluir um signal na requisição', () => {
       getConcursoByUuid('uuid-123');
 
-      const callConfig = mockAxios.get.mock.calls[0][1];
+      const callConfig = mockBff.get.mock.calls[0][1];
       expect(callConfig?.signal).toBeDefined();
     });
 
@@ -240,7 +239,7 @@ describe('Concursos Service', () => {
   describe('queryParamsSerializer integration', () => {
     it('deve usar o queryParamsSerializer fornecido', () => {
       getConcursos();
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         expect.any(String),
         expect.objectContaining({
           paramsSerializer: queryParamsSerializer,
