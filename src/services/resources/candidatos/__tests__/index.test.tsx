@@ -5,17 +5,25 @@ jest.mock('../../../axios', () => ({
     patch: jest.fn(),
     put: jest.fn(),
     delete: jest.fn(),
-  }
+  },
+  appAxiosBff: {
+    get: jest.fn(),
+    patch: jest.fn(),
+  },
 }));
 
 jest.mock('../../../../utils/queryParamsSerializer', () => jest.fn());
 
-import { appAxiosCandidatos } from '../../../axios';
+import { appAxiosCandidatos, appAxiosBff } from '../../../axios';
 import {
   getCandidatos,
   getCandidatoByUuid,
   patchCandidatoByUuid,
   getCandidatosHabilitados,
+  getCandidatosHabilitadosCalculados,
+  getCandidatosHabilitadosReposicao,
+  getCandidatosHabilitadosReconvocacao,
+  getCandidatosHabilitadosMandadoJudicial,
   patchCandidatosHabilitadosConvocados,
   patchCandidatosHabilitadosDesconvocados,
   postBuscarPorUuids,
@@ -31,6 +39,7 @@ import queryParamsSerializer from '../../../../utils/queryParamsSerializer';
 
 describe('Candidatos Service', () => {
   const mockAxios = appAxiosCandidatos as jest.Mocked<typeof appAxiosCandidatos>;
+  const mockBff = appAxiosBff as jest.Mocked<typeof appAxiosBff>;
   const mockParamsSerializer = queryParamsSerializer as jest.MockedFunction<typeof queryParamsSerializer>;
 
   const mockCandidatosData: PaginatedResponse<ICandidato> = {
@@ -75,12 +84,12 @@ describe('Candidatos Service', () => {
     it('retorna URLs corretas para todas as rotas', () => {
       expect(URL.getCandidatos()).toBe('/api/v1/candidatos/');
       expect(URL.getCandidatoByUuid('abc-123')).toBe('/api/v1/candidatos/abc-123/');
-      expect(URL.getCandidatosHabilitados()).toBe('/api/v1/habilitados/');
+      expect(URL.getCandidatosHabilitados()).toBe('/api/v1/alvo/candidatos/habilitados/');
       expect(URL.patchCandidatosHabilitadosConvocados()).toBe(
-        '/api/v1/habilitados/convocar/'
+        '/api/v1/alvo/candidatos/habilitados/convocar/'
       );
       expect(URL.patchCandidatosHabilitadosDesconvocados()).toBe(
-        '/api/v1/habilitados/desconvocar/'
+        '/api/v1/alvo/candidatos/habilitados/desconvocar/'
       );
       expect(URL.postBuscarPorUuids()).toBe(
         '/api/v1/habilitados/buscar-por-uuids/'
@@ -242,12 +251,12 @@ describe('Candidatos Service', () => {
     };
 
     it('faz GET com parâmetros corretos', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockCandidatosData });
+      mockBff.get.mockResolvedValueOnce({ data: mockCandidatosData });
 
       const { response } = getCandidatosHabilitados(params);
 
       await expect(response).resolves.toEqual(mockCandidatosData);
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getCandidatosHabilitados(),
         expect.objectContaining({
           params: expect.objectContaining({
@@ -263,7 +272,7 @@ describe('Candidatos Service', () => {
     });
 
     it('faz GET sem concurso_uuid quando não fornecido', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockCandidatosData });
+      mockBff.get.mockResolvedValueOnce({ data: mockCandidatosData });
       const paramsSemConcurso = {
         geral: 10,
         pcd: 5,
@@ -273,7 +282,7 @@ describe('Candidatos Service', () => {
       const { response } = getCandidatosHabilitados(paramsSemConcurso);
       await response;
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getCandidatosHabilitados(),
         expect.objectContaining({
           params: expect.not.objectContaining({
@@ -284,13 +293,13 @@ describe('Candidatos Service', () => {
     });
 
     it('mescla configurações adicionais do axios', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockCandidatosData });
+      mockBff.get.mockResolvedValueOnce({ data: mockCandidatosData });
       const config = { timeout: 5000 };
 
       const { response } = getCandidatosHabilitados(params, config);
       await response;
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getCandidatosHabilitados(),
         expect.objectContaining({
           timeout: 5000,
@@ -300,7 +309,7 @@ describe('Candidatos Service', () => {
     });
 
     it('expõe função abort', () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockCandidatosData });
+      mockBff.get.mockResolvedValueOnce({ data: mockCandidatosData });
 
       const { abort } = getCandidatosHabilitados(params);
       expect(typeof abort).toBe('function');
@@ -308,10 +317,38 @@ describe('Candidatos Service', () => {
 
     it('propaga erros da requisição', async () => {
       const error = new Error('Network error');
-      mockAxios.get.mockRejectedValueOnce(error);
+      mockBff.get.mockRejectedValueOnce(error);
 
       const { response } = getCandidatosHabilitados(params);
       await expect(response).rejects.toThrow('Network error');
+    });
+  });
+
+  describe('buscas de habilitados por tipo de escolha', () => {
+    const params = { concurso_uuid: 'concurso-123', quantidade: 10, codigo_cargo: '3310' };
+
+    it.each([
+      ['calculados', getCandidatosHabilitadosCalculados],
+      ['reposicao', getCandidatosHabilitadosReposicao],
+      ['reconvocacao', getCandidatosHabilitadosReconvocacao],
+      ['mandado-judicial', getCandidatosHabilitadosMandadoJudicial],
+    ])('busca %s no BFF com os parâmetros recebidos', async (rota, buscar) => {
+      mockBff.get.mockResolvedValueOnce({ data: mockCandidatosData.results });
+
+      const { response, abort } = buscar(params, { timeout: 5000 });
+
+      await expect(response).resolves.toEqual(mockCandidatosData.results);
+      expect(mockBff.get).toHaveBeenCalledWith(
+        `/api/v1/alvo/candidatos/habilitados/${rota}/`,
+        expect.objectContaining({
+          params,
+          paramsSerializer: queryParamsSerializer,
+          signal: expect.any(AbortSignal),
+          timeout: 5000,
+        })
+      );
+      expect(mockAxios.get).not.toHaveBeenCalled();
+      expect(typeof abort).toBe('function');
     });
   });
 
@@ -325,12 +362,12 @@ describe('Candidatos Service', () => {
     const mockResponse = { success: true };
 
     it('faz PATCH com payload correto', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
 
       const { response } = patchCandidatosHabilitadosConvocados(payload);
 
       await expect(response).resolves.toEqual(mockResponse);
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchCandidatosHabilitadosConvocados(),
         payload,
         expect.objectContaining({
@@ -340,14 +377,14 @@ describe('Candidatos Service', () => {
     });
 
     it('usa signal do axiosRequestConfig quando fornecido', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const customSignal = new AbortController().signal;
       const config = { signal: customSignal };
 
       const { response } = patchCandidatosHabilitadosConvocados(payload, config);
       await response;
 
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchCandidatosHabilitadosConvocados(),
         payload,
         expect.objectContaining({
@@ -357,7 +394,7 @@ describe('Candidatos Service', () => {
     });
 
     it('usa signal padrão quando axiosRequestConfig não tem signal', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const config = { timeout: 5000 };
 
       const { response, abort } = patchCandidatosHabilitadosConvocados(
@@ -366,7 +403,7 @@ describe('Candidatos Service', () => {
       );
       await response;
 
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchCandidatosHabilitadosConvocados(),
         payload,
         expect.objectContaining({
@@ -377,7 +414,7 @@ describe('Candidatos Service', () => {
     });
 
     it('expõe função abort', () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
 
       const { abort } = patchCandidatosHabilitadosConvocados(payload);
       expect(typeof abort).toBe('function');
@@ -392,12 +429,12 @@ describe('Candidatos Service', () => {
     const mockResponse = { success: true };
 
     it('faz PATCH com payload correto', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
 
       const { response } = patchCandidatosHabilitadosDesconvocados(payload);
 
       await expect(response).resolves.toEqual(mockResponse);
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchCandidatosHabilitadosDesconvocados(),
         payload,
         expect.objectContaining({
@@ -407,7 +444,7 @@ describe('Candidatos Service', () => {
     });
 
     it('usa signal do axiosRequestConfig quando fornecido', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const customSignal = new AbortController().signal;
       const config = { signal: customSignal };
 
@@ -417,7 +454,7 @@ describe('Candidatos Service', () => {
       );
       await response;
 
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchCandidatosHabilitadosDesconvocados(),
         payload,
         expect.objectContaining({
@@ -427,7 +464,7 @@ describe('Candidatos Service', () => {
     });
 
     it('usa signal padrão quando axiosRequestConfig não tem signal', async () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
       const config = { timeout: 5000 };
 
       const { response, abort } = patchCandidatosHabilitadosDesconvocados(
@@ -436,7 +473,7 @@ describe('Candidatos Service', () => {
       );
       await response;
 
-      expect(mockAxios.patch).toHaveBeenCalledWith(
+      expect(mockBff.patch).toHaveBeenCalledWith(
         URL.patchCandidatosHabilitadosDesconvocados(),
         payload,
         expect.objectContaining({
@@ -447,7 +484,7 @@ describe('Candidatos Service', () => {
     });
 
     it('expõe função abort', () => {
-      mockAxios.patch.mockResolvedValueOnce({ data: mockResponse });
+      mockBff.patch.mockResolvedValueOnce({ data: mockResponse });
 
       const { abort } = patchCandidatosHabilitadosDesconvocados(payload);
       expect(typeof abort).toBe('function');
@@ -535,6 +572,8 @@ describe('Candidatos Service', () => {
       mockAxios.get.mockResolvedValue({ data: mockCandidatosData });
       mockAxios.patch.mockResolvedValue({ data: {} });
       mockAxios.post.mockResolvedValue({ data: {} });
+      mockBff.get.mockResolvedValue({ data: mockCandidatosData });
+      mockBff.patch.mockResolvedValue({ data: {} });
 
       const { abort: abort1 } = getCandidatos();
       const { abort: abort1b } = getCandidatoByUuid('uuid-1');

@@ -10,7 +10,7 @@ import {
   getListaEscolhas,
   URL,
 } from '../index';
-import { appAxiosEscolhas } from '../../../axios';
+import { appAxiosEscolhas, appAxiosBff } from '../../../axios';
 import type {
   IEscolhasFiltro,
   IDREsResponse,
@@ -27,12 +27,16 @@ jest.mock('../../../axios', () => ({
     post: jest.fn(),
     patch: jest.fn(),
   },
+  appAxiosBff: {
+    get: jest.fn(),
+  },
 }));
 
 // Mock do queryParamsSerializer
 jest.mock('../../../../utils/queryParamsSerializer', () => jest.fn());
 
 const mockAxios = appAxiosEscolhas as jest.Mocked<typeof appAxiosEscolhas>;
+const mockBff = appAxiosBff as jest.Mocked<typeof appAxiosBff>;
 const mockQueryParamsSerializer = queryParamsSerializer as jest.MockedFunction<
   typeof queryParamsSerializer
 >;
@@ -47,7 +51,7 @@ describe('Escolhas Service', () => {
 
   describe('URL', () => {
     it('deve retornar URLs corretas para todas as rotas', () => {
-      expect(URL.getVagasEscolas()).toBe('/api/v1/vagas-escolas/');
+      expect(URL.getVagasEscolas()).toBe('/api/v1/alvo/escolha/vagas-escolas/');
       expect(URL.patchVagasEscolasUtilizadas()).toBe(
         '/api/v1/vagas-escolas/utilizadas/'
       );
@@ -93,12 +97,12 @@ describe('Escolhas Service', () => {
     };
 
     it('deve fazer requisição GET com parâmetros corretos', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockVagasData });
+      mockBff.get.mockResolvedValueOnce({ data: mockVagasData });
 
       const { response } = getVagasEscolas(filtro, listRequest);
 
       await expect(response).resolves.toEqual(mockVagasData);
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getVagasEscolas(),
         expect.objectContaining({
           params: expect.objectContaining({
@@ -115,13 +119,13 @@ describe('Escolhas Service', () => {
     });
 
     it('deve aceitar configurações adicionais do axios', async () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockVagasData });
+      mockBff.get.mockResolvedValueOnce({ data: mockVagasData });
       const config = { timeout: 5000 };
 
       const { response } = getVagasEscolas(filtro, listRequest, config);
       await response;
 
-      expect(mockAxios.get).toHaveBeenCalledWith(
+      expect(mockBff.get).toHaveBeenCalledWith(
         URL.getVagasEscolas(),
         expect.objectContaining({
           timeout: 5000,
@@ -131,7 +135,7 @@ describe('Escolhas Service', () => {
     });
 
     it('deve expor função abort', () => {
-      mockAxios.get.mockResolvedValueOnce({ data: mockVagasData });
+      mockBff.get.mockResolvedValueOnce({ data: mockVagasData });
 
       const { abort } = getVagasEscolas(filtro, listRequest);
       expect(typeof abort).toBe('function');
@@ -139,7 +143,7 @@ describe('Escolhas Service', () => {
 
     it('deve propagar erros da requisição', async () => {
       const error = new Error('Network error');
-      mockAxios.get.mockRejectedValueOnce(error);
+      mockBff.get.mockRejectedValueOnce(error);
 
       const { response } = getVagasEscolas(filtro, listRequest);
       await expect(response).rejects.toThrow('Network error');

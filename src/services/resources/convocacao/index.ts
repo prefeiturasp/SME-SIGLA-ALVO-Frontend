@@ -18,10 +18,10 @@ export const URL = {
   getProcessosConvocacaoOptions: () => `/api/v1/processos-convocacao/?formato=select`,
   getCargos: () => `/api/v1/cargos/`,
   getCargosPorConcurso: (concursoUuid: string) => `/api/v1/cargos/concurso/${concursoUuid}/`,
-  getCargosProcesso: (processoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/cargos/`,
-  postCargosProcesso: (processoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/cargos/`,
+  getCargosProcesso: (processoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/cargos/`,
+  postCargosProcesso: (processoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/cargos/`,
   patchCargoProcesso: (processoUuid: string, cargoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/cargos/${cargoUuid}/`,
-  deleteCargoProcesso: (processoUuid: string, cargoUuid: string) => `/api/v1/processos-convocacao/${processoUuid}/cargos/${cargoUuid}/`,
+  deleteCargoProcesso: (processoUuid: string, cargoUuid: string) => `/api/v1/alvo/processos-convocacao/${processoUuid}/cargos/${cargoUuid}/`,
   postEnvioEmail: () => `/api/v1/envio-email/`,
   getHistoricoEnvioEmail: () => `/api/v1/envio-email/`,
   getDetalheEnvioEmail: (uuid: string) => `/api/v1/envio-email/${uuid}/`,
@@ -363,7 +363,7 @@ export const getCargosProcesso = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .get<any[]>(URL.getCargosProcesso(processoUuid), {
       signal,
       ...axiosRequestConfig,
@@ -386,7 +386,7 @@ export const postCargosProcesso = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .post<any>(URL.postCargosProcesso(processoUuid), payload, {
       signal,
       ...axiosRequestConfig,
@@ -484,7 +484,7 @@ export const deleteCargoProcesso = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosProcessoConvocacao
+  const response = appAxiosBff
     .delete(URL.deleteCargoProcesso(processoUuid, cargoUuid), {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,

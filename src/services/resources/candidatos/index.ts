@@ -1,5 +1,5 @@
 import type { AxiosRequestConfig } from "axios";
-import { appAxiosCandidatos } from "../../axios";
+import { appAxiosBff, appAxiosCandidatos } from "../../axios";
 import type { ICandidato, ICandidatoMandadoJudicial, IBuscarPorUuidsPayload, IBuscarPorUuidsResponse } from "./ICandidatos";
 import type { PaginatedResponse } from "../../../types/IListRequest";
 import queryParamsSerializer from "../../../utils/queryParamsSerializer";
@@ -7,15 +7,15 @@ import queryParamsSerializer from "../../../utils/queryParamsSerializer";
 export const URL = {
   getCandidatos: () => `/api/v1/candidatos/`,
   getCandidatoByUuid: (uuid: string) => `/api/v1/candidatos/${uuid}/`,
-  getCandidatosHabilitados: () => `/api/v1/habilitados/`,
+  getCandidatosHabilitados: () => `/api/v1/alvo/candidatos/habilitados/`,
   postHabilitadoEliminar: () => `/api/v1/habilitados/eliminar/`,
   postReclassificar: () => `/api/v1/habilitados/reclassificar/`,
-  getCandidatosHabilitadosReposicao: () => `/api/v1/habilitados/reposicao/`,
-  getCandidatosHabilitadosReconvocacao: () => `/api/v1/habilitados/reconvocacao/`,
-  getCandidatosHabilitadosCalculados: () => `/api/v1/habilitados/calculados/`,
-  getCandidatosHabilitadosMandadoJudicial: () => `/api/v1/habilitados/mandado-judicial/`,
-  patchCandidatosHabilitadosConvocados: () => `/api/v1/habilitados/convocar/`,
-  patchCandidatosHabilitadosDesconvocados: () => `/api/v1/habilitados/desconvocar/`,
+  getCandidatosHabilitadosReposicao: () => `/api/v1/alvo/candidatos/habilitados/reposicao/`,
+  getCandidatosHabilitadosReconvocacao: () => `/api/v1/alvo/candidatos/habilitados/reconvocacao/`,
+  getCandidatosHabilitadosCalculados: () => `/api/v1/alvo/candidatos/habilitados/calculados/`,
+  getCandidatosHabilitadosMandadoJudicial: () => `/api/v1/alvo/candidatos/habilitados/mandado-judicial/`,
+  patchCandidatosHabilitadosConvocados: () => `/api/v1/alvo/candidatos/habilitados/convocar/`,
+  patchCandidatosHabilitadosDesconvocados: () => `/api/v1/alvo/candidatos/habilitados/desconvocar/`,
   postBuscarPorUuids: () => `/api/v1/habilitados/buscar-por-uuids/`,
   getParametrizacao: () => `/api/v1/parametrizacao/`,
   patchParametrizacao: (uuid?: string) => uuid ? `/api/v1/parametrizacao/${uuid}/` : `/api/v1/parametrizacao/`,
@@ -170,7 +170,7 @@ export const getCandidatosHabilitados = (
         )
       : undefined;
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .get<PaginatedResponse<ICandidato>>(URL.getCandidatosHabilitados(), {
       params: safeParams,
       paramsSerializer: queryParamsSerializer,
@@ -192,7 +192,7 @@ export const getCandidatosHabilitadosReposicao = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .get<ICandidato[]>(URL.getCandidatosHabilitadosReposicao(), {
       params,
       paramsSerializer: queryParamsSerializer,
@@ -214,7 +214,7 @@ export const getCandidatosHabilitadosReconvocacao = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .get<ICandidato[]>(URL.getCandidatosHabilitadosReconvocacao(), {
       params,
       paramsSerializer: queryParamsSerializer,
@@ -236,7 +236,7 @@ export const getCandidatosHabilitadosMandadoJudicial = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .get<ICandidatoMandadoJudicial[]>(URL.getCandidatosHabilitadosMandadoJudicial(), {
       params,
       paramsSerializer: queryParamsSerializer,
@@ -258,7 +258,7 @@ export const getCandidatosHabilitadosCalculados = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .get<ICandidato[]>(URL.getCandidatosHabilitadosCalculados(), {
       params,
       paramsSerializer: queryParamsSerializer,
@@ -280,7 +280,7 @@ export const patchCandidatosHabilitadosConvocados = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .patch(URL.patchCandidatosHabilitadosConvocados(), payload, {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,
@@ -299,7 +299,7 @@ export const patchCandidatosHabilitadosDesconvocados = (
 ) => {
   const { signal, abort } = new AbortController();
 
-  const response = appAxiosCandidatos
+  const response = appAxiosBff
     .patch(URL.patchCandidatosHabilitadosDesconvocados(), payload, {
       signal: axiosRequestConfig?.signal || signal,
       ...axiosRequestConfig,
